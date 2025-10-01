@@ -46,5 +46,11 @@ class Pokemon(BaseModel):
     movimientos_huevo: list[Movimientos] | None = None
 
 
+class Equipo(BaseModel):
+    id: int
+    nombre: str
+    integrantes: list[Pokemon]
+
+
 class Error(BaseModel):
     detalle: str
