@@ -1,7 +1,6 @@
 from pydantic import BaseModel
 from models.estadisticas import Estadistica
 from models.tipo import Tipo, TipoPokemon
-from models.movimiento import MovimientoReducido
 
 
 class PokemonReducido(BaseModel):
@@ -31,6 +30,9 @@ class PokemonEvolucion(BaseModel):
     id: int
     imagen: str
     nombre: str
+
+
+from models.movimiento import MovimientoReducido
 
 
 class Pokemon(BaseModel):

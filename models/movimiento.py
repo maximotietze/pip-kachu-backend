@@ -1,6 +1,6 @@
 from pydantic import BaseModel
-from pokemon import PokemonMovimiento
-from tipo import Tipo
+from models.pokemon import PokemonMovimiento
+from models.tipo import Tipo
 
 
 class Movimiento(BaseModel):
