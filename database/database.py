@@ -1,4 +1,5 @@
-from models.pokemon import Pokemon, Tipo
+from models.pokemon import Pokemon
+from models.estadisticas import Estadistica
 
 
 class Database:
