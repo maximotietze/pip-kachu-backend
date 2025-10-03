@@ -6,5 +6,7 @@ class Tipo(BaseModel):
     nombre: str
 
 
-class Error(BaseModel):
-    detalle: str
+class TipoPokemon(BaseModel):
+    id: int
+    nombre: str
+    debilidad: list

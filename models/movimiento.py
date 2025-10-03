@@ -1,15 +1,28 @@
 from pydantic import BaseModel
+from pokemon import PokemonMovimiento
+from tipo import Tipo
 
 
 class Movimiento(BaseModel):
     id: int
     nombre: str
-    tipo: list
+    tipo: list[Tipo]
     categoria: str
     potencia: int
     precision: int
     usos: int
     efecto: str
-    pokemon_por_huevo: list
-    pokemon_por_nivel: list
-    pokemon_por_maquina: list
+    pokemon_por_huevo: list[PokemonMovimiento]
+    pokemon_por_nivel: list[PokemonMovimiento]
+    pokemon_por_maquina: list[PokemonMovimiento]
+
+
+class MovimientoReducido(BaseModel):
+    id: int
+    nombre: str
+    tipo: list[Tipo]
+    categoria: str
+    potencia: int
+    precision: int
+    usos: int
+    efecto: str
