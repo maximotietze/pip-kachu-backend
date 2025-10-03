@@ -4,12 +4,16 @@ from models.movimiento import Movimiento
 from models.estadisticas import Estadistica
 import csv
 import os
-from dependencies.dependencies import get_database
+from dependencies.dependencies import (
+    get_database_pokemons,
+    get_database_equipos,
+    get_database_movimientos,
+)
 
 
 repository_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "."))
 
-TYPE_NAMES_SPANISH = 7
+LANGUAGE_SPANISH = 7
 ATAQUE_ID = 2
 DEFENSA_ID = 3
 ATAQUE_ESPECIAL_ID = 4
@@ -26,42 +30,50 @@ def seed():
     )
     move_effect_prose = os.path.join(repository_root, "data", "move_effect_prose.csv")
     moves = os.path.join(repository_root, "data", "moves.csv")
+    moves_name = os.path.join(repository_root, "data", "move_names.csv")
     stats = os.path.join(repository_root, "data", "pokemon_stats.csv")
 
     cargar_pokemons(pokemon, stats)
     cargar_tipos(type_names)
-    cargar_movimientos(move_damage_class_prose, move_effect_prose, moves)
+    cargar_movimientos(move_damage_class_prose, move_effect_prose, moves, moves_name)
 
 
-def cargar_estadisticas(stats_path, pokemon_id):
+def cargar_estadisticas(stats_path: str, pokemon_id: int) -> Estadistica:
     with open(stats_path, encoding="utf-8") as f:
         stats_csv = list(csv.DictReader(f, delimiter=","))
-    for stat in stats_csv:
-        if stat["pokemon_id"] == str(pokemon_id):
-            if stat["stat_id"] == str(ATAQUE_ID):
-                attack = stat["base_stat"]
-            if stat["stat_id"] == str(DEFENSA_ID):
-                defense = stat["base_stat"]
-            if stat["stat_id"] == str(ATAQUE_ESPECIAL_ID):
-                special_attack = stat["base_stat"]
-            if stat["stat_id"] == str(DEFENSA_ESPECIAL_ID):
-                special_defense = stat["base_stat"]
-            if stat["stat_id"] == str(PUNTOS_DE_GOLPE_ID):
-                hit_points = stat["base_stat"]
-            if stat["stat_id"] == str(VELOCIDAD_ID):
-                speed = stat["base_stat"]
+    if pokemon_id == 1:
+        inicio = 0
+    else:
+        inicio = (pokemon_id - 1) * 6
+    fin = inicio + 6
+    for stat in stats_csv[inicio:fin]:
+        if stat["stat_id"] == str(ATAQUE_ID):
+            attack = stat["base_stat"]
+        if stat["stat_id"] == str(DEFENSA_ID):
+            defense = stat["base_stat"]
+        if stat["stat_id"] == str(ATAQUE_ESPECIAL_ID):
+            special_attack = stat["base_stat"]
+        if stat["stat_id"] == str(DEFENSA_ESPECIAL_ID):
+            special_defense = stat["base_stat"]
+        if stat["stat_id"] == str(PUNTOS_DE_GOLPE_ID):
+            hit_points = stat["base_stat"]
+        if stat["stat_id"] == str(VELOCIDAD_ID):
+            speed = stat["base_stat"]
     return Estadistica(
-        ataque=attack,
-        defensa=defense,
-        ataque_especial=special_attack,
-        defensa_especial=special_defense,
-        puntos_de_golpe=hit_points,
-        velocidad=speed,
+        ataque=attack,  # type: ignore
+        defensa=defense,  # type: ignore
+        ataque_especial=special_attack,  # type: ignore
+        defensa_especial=special_defense,  # type: ignore
+        puntos_de_golpe=hit_points,  # type: ignore
+        velocidad=speed,  # type: ignore
     )
 
 
 def cargar_movimientos(
-    move_damage_class_prose_path, move_effect_prose_path, moves_path
+    move_damage_class_prose_path: str,
+    move_effect_prose_path: str,
+    moves_path: str,
+    moves_name_path: str,
 ) -> None:
     movements = []
     with open(move_damage_class_prose_path, encoding="utf-8") as f:
@@ -71,9 +83,14 @@ def cargar_movimientos(
     with open(moves_path, encoding="utf-8") as f:
         moves_csv = list(csv.DictReader(f, delimiter=","))
 
+    movements_name = nombre_movimiento(moves_name_path)
+
     for move in moves_csv:
         move_id = int(move["id"])
-        move_name = move["identifier"]
+        for movement_name in movements_name:
+            if movement_name["move_id"] == move_id:
+                move_name = movement_name["move_name"]
+
         damage_class_id = move["damage_class_id"]
 
         if move["power"] == "":
@@ -93,7 +110,7 @@ def cargar_movimientos(
 
         for damage_class in move_damage_class_prose_csv:
             if (
-                damage_class["local_language_id"] == str(TYPE_NAMES_SPANISH)
+                damage_class["local_language_id"] == str(LANGUAGE_SPANISH)
                 and damage_class["move_damage_class_id"] == damage_class_id
             ):
                 move_category = damage_class["name"]
@@ -117,15 +134,30 @@ def cargar_movimientos(
                 pokemon_por_nivel=[],
             )
         )
+    get_database_movimientos().cargar_movimientos(sorted(movements, key=lambda x: x.id))
 
 
-def cargar_tipos(types_names_path) -> list[Tipo]:
+def nombre_movimiento(moves_name_path: str) -> list:
+    moves = []
+    with open(moves_name_path, encoding="utf-8") as f:
+        moves_name_csv = list(csv.DictReader(f, delimiter=","))
+
+    for move in moves_name_csv:
+        if move["local_language_id"] == str(LANGUAGE_SPANISH):
+            move_id = int(move["move_id"])
+            move_name = move["name"]
+            moves.append({"move_id": move_id, "move_name": move_name})
+
+    return moves
+
+
+def cargar_tipos(types_names_path: str) -> list[Tipo]:
     types = []
     with open(types_names_path, encoding="utf-8") as f:
         types_names_csv = list(csv.DictReader(f, delimiter=","))
 
     for type in types_names_csv:
-        if type["local_language_id"] == str(TYPE_NAMES_SPANISH):
+        if type["local_language_id"] == str(LANGUAGE_SPANISH):
             type_id = int(type["type_id"])
             type_name = type["name"]
             types.append(Tipo(id=type_id, nombre=type_name))
@@ -133,7 +165,7 @@ def cargar_tipos(types_names_path) -> list[Tipo]:
     return types
 
 
-def cargar_pokemons(pokemon_path, stats_path) -> None:
+def cargar_pokemons(pokemon_path: str, stats_path: str) -> None:
     pokemons = []
     with open(pokemon_path, encoding="utf-8") as f:
         pokemons_csv = list(csv.DictReader(f, delimiter=","))
@@ -162,4 +194,4 @@ def cargar_pokemons(pokemon_path, stats_path) -> None:
             )
         )
 
-    get_database().cargar_pokemons(sorted(pokemons, key=lambda x: x.id))
+    get_database_pokemons().cargar_pokemons(sorted(pokemons, key=lambda x: x.id))
