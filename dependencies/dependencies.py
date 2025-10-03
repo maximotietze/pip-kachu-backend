@@ -1,20 +1,49 @@
-from database.database import Database
 from typing import Annotated
+
 from fastapi import Depends
 
-__database_instance = None
+from database.database import DBPokemons, DBMovimientos, DBEquipos
+
+__database_instance_pokemons = None
+__database_instance_movimientos = None
+__database_instance_equipos = None
 
 
-def init_dep():
-    global __database_instance
-    __database_instance = Database()
+def init_dep() -> None:
+    global __database_instance_pokemons
+    __database_instance_pokemons = DBPokemons()
+
+    global __database_instance_movimientos
+    __database_instance_movimientos = DBMovimientos()
+
+    global __database_instance_equipos
+    __database_instance_equipos = DBEquipos()
 
 
-def get_database() -> Database:
-    global __database_instance
-    if __database_instance is None:
-        raise RuntimeError("Database instance not initialized.")
-    return __database_instance
+def get_database_pokemons() -> DBPokemons:
+    global __database_instance_pokemons
+    if __database_instance_pokemons is None:
+        msg = "DB instance not initialized."
+        raise RuntimeError(msg)
+    return __database_instance_pokemons
 
 
-DatabaseDep = Annotated[Database, Depends(get_database)]
+def get_database_movimientos() -> DBMovimientos:
+    global __database_instance_movimientos
+    if __database_instance_movimientos is None:
+        msg = "DB instance not initialized."
+        raise RuntimeError(msg)
+    return __database_instance_movimientos
+
+
+def get_database_equipos() -> DBEquipos:
+    global __database_instance_equipos
+    if __database_instance_equipos is None:
+        msg = "DB instance not initialized."
+        raise RuntimeError(msg)
+    return __database_instance_equipos
+
+
+DBPokemonsDep = Annotated[DBPokemons, Depends(get_database_pokemons)]
+DBMovimientosDep = Annotated[DBMovimientos, Depends(get_database_movimientos)]
+DBEquiposDep = Annotated[DBEquipos, Depends(get_database_equipos)]
