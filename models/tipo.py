@@ -9,4 +9,4 @@ class Tipo(BaseModel):
 class TipoPokemon(BaseModel):
     id: int
     nombre: str
-    debilidad: list
+    debilidad: list[Tipo]
