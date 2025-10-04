@@ -11,8 +11,10 @@ from dependencies.dependencies import (
 )
 
 
+# Obtenemos la ruta raíz del repositorio
 repository_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "."))
 
+#Constantes 
 LANGUAGE_SPANISH = 7
 ATAQUE_ID = 2
 DEFENSA_ID = 3
@@ -21,7 +23,7 @@ DEFENSA_ESPECIAL_ID = 5
 PUNTOS_DE_GOLPE_ID = 1
 VELOCIDAD_ID = 6
 
-
+#Cargamos los csv necesarios 
 def seed():
     pokemon = os.path.join(repository_root, "data", "pokemon.csv")
     pokemon_evolutions = os.path.join(repository_root, "data", "pokemon_evolutions.csv")
@@ -36,6 +38,7 @@ def seed():
     moves_name = os.path.join(repository_root, "data", "move_names.csv")
     stats = os.path.join(repository_root, "data", "pokemon_stats.csv")
 
+    #Llamamos a las funciones 
     cargar_pokemons(
         pokemon, pokemon_evolutions, pokemon_types, stats, type_names, types_efficacy
     )
@@ -45,15 +48,23 @@ def seed():
     )
 
 
+
+#Argumentos:
+            #stats_path (str): Ruta al archivo CSV de stats.
+            #pokemon_id (int): ID del Pokémon cuyas estadísticas se desean cargar.
 def cargar_estadisticas(stats_path: str, pokemon_id: int) -> Estadistica:
     with open(stats_path, encoding="utf-8") as f:
+        # Abrimos el CSV y lo leemos como lista de diccionarios
         stats_csv = list(csv.DictReader(f, delimiter=","))
+    #Esta condicion logra que el csv no se carge de golpe 
     if pokemon_id == 1:
         inicio = 0
     else:
         inicio = (pokemon_id - 1) * 6
     fin = inicio + 6
+    #Iteramos solo sobre las filas correspondientes al Pokemon
     for stat in stats_csv[inicio:fin]:
+        #Comparamos stat_id y asignamos el valor correspondiente
         if stat["stat_id"] == str(ATAQUE_ID):
             attack = stat["base_stat"]
         if stat["stat_id"] == str(DEFENSA_ID):
@@ -66,6 +77,8 @@ def cargar_estadisticas(stats_path: str, pokemon_id: int) -> Estadistica:
             hit_points = stat["base_stat"]
         if stat["stat_id"] == str(VELOCIDAD_ID):
             speed = stat["base_stat"]
+    
+    #Devolvemos un objeto Estadistica con todos los valores 
     return Estadistica(
         ataque=attack,  # type: ignore
         defensa=defense,  # type: ignore
@@ -76,36 +89,43 @@ def cargar_estadisticas(stats_path: str, pokemon_id: int) -> Estadistica:
     )
 
 
+#Carga los movimientos de Pokemon csv y los guarda en la base de datos
 def cargar_movimientos(
-    move_damage_class_prose_path: str,
-    move_effect_prose_path: str,
-    moves_path: str,
-    moves_name_path: str,
-    types_names_path: str,
+    move_damage_class_prose_path: str, #Ruta del csv de clases de dañios
+    move_effect_prose_path: str,# Ruta al csv de efecto de movimiento 
+    moves_path: str,#Ruta del csv con movimiento 
+    moves_name_path: str,#Ruta con csv con nombres de movimientos
+    types_names_path: str,#Ruta al csv con nombres de tipos 
 ) -> None:
     movements = []
+
+    #Lectura de CSV
     with open(move_damage_class_prose_path, encoding="utf-8") as f:
         move_damage_class_prose_csv = list(csv.DictReader(f, delimiter=","))
     with open(move_effect_prose_path, encoding="utf-8") as f:
         move_effect_prose_csv = list(csv.DictReader(f, delimiter=","))
     with open(moves_path, encoding="utf-8") as f:
         moves_csv = list(csv.DictReader(f, delimiter=","))
-
+   
     movements_name = nombre_movimiento(moves_name_path)
-
+   #Iteramos sobre todos los movimientos 
     for move in moves_csv:
         move_id = int(move["id"])
+        #Buscamos el nombre del movimiento 
         for movement_name in movements_name:
             if movement_name["move_id"] == move_id:
                 move_name = movement_name["move_name"]
 
         types = cargar_tipos(types_names_path)
+
+        #Buscamos el tipo del movimiento 
         for type in types:
             if type.id == int(move["type_id"]):
                 move_type = type
-
+       
+        #Clase de daño 
         damage_class_id = move["damage_class_id"]
-
+        #Validamos potencia,precision y pp del movimiento
         if move["power"] == "":
             move_power = 0
         else:
@@ -120,7 +140,8 @@ def cargar_movimientos(
             move_pp = int(move["pp"])
 
         effect_id = move["effect_id"]
-
+        
+        #Buscamos la categoria del movimiento en español
         for damage_class in move_damage_class_prose_csv:
             if (
                 damage_class["local_language_id"] == str(LANGUAGE_SPANISH)
@@ -131,7 +152,7 @@ def cargar_movimientos(
         for effect in move_effect_prose_csv:
             if effect["move_effect_id"] == effect_id:
                 move_effect = effect["short_effect"]
-
+       #Creamos el objeto Movimiento y lo agregamos a la lista
         movements.append(
             Movimiento(
                 id=move_id,
