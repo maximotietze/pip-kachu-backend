@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from models.estadisticas import Estadistica
 from models.tipo import Tipo, TipoPokemon
 
@@ -43,7 +43,7 @@ class Pokemon(BaseModel):
     peso: float
     tipos: list[TipoPokemon]
     estadisticas: Estadistica
-    evoluciones: list[PokemonEvolucion]
+    evoluciones: list[PokemonEvolucion] = Field(default_factory=list)
     movimientos_huevo: list[MovimientoReducido]
     movimientos_maquina: list[MovimientoReducido]
     movimientos_nivel: list[MovimientoReducido]
