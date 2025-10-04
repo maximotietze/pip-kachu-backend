@@ -40,7 +40,9 @@ def seed():
         pokemon, pokemon_evolutions, pokemon_types, stats, type_names, types_efficacy
     )
     cargar_tipos(type_names)
-    cargar_movimientos(move_damage_class_prose, move_effect_prose, moves, moves_name)
+    cargar_movimientos(
+        move_damage_class_prose, move_effect_prose, moves, moves_name, type_names
+    )
 
 
 def cargar_estadisticas(stats_path: str, pokemon_id: int) -> Estadistica:
@@ -79,6 +81,7 @@ def cargar_movimientos(
     move_effect_prose_path: str,
     moves_path: str,
     moves_name_path: str,
+    types_names_path: str,
 ) -> None:
     movements = []
     with open(move_damage_class_prose_path, encoding="utf-8") as f:
@@ -95,6 +98,11 @@ def cargar_movimientos(
         for movement_name in movements_name:
             if movement_name["move_id"] == move_id:
                 move_name = movement_name["move_name"]
+
+        types = cargar_tipos(types_names_path)
+        for type in types:
+            if type.id == int(move["type_id"]):
+                move_type = type
 
         damage_class_id = move["damage_class_id"]
 
@@ -128,7 +136,7 @@ def cargar_movimientos(
             Movimiento(
                 id=move_id,
                 nombre=move_name,
-                tipo=[],
+                tipo=move_type,
                 categoria=move_category,
                 potencia=move_power,
                 precision=move_accuracy,
@@ -166,7 +174,6 @@ def cargar_tipos(types_names_path: str) -> list[Tipo]:
             type_id = int(type["type_id"])
             type_name = type["name"]
             types.append(Tipo(id=type_id, nombre=type_name))
-
     return types
 
 
