@@ -15,3 +15,4 @@ def lista(db: DBMovimientosDep) -> list[MovimientoReducido]:
 @router.get("/{id}")
 def mostrar_movimiento(db: DBMovimientosDep, id: int) -> Movimiento | Error:
     return db.buscar_movimiento(id)
+
