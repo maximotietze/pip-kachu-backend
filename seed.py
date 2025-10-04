@@ -1,4 +1,4 @@
-from models.pokemon import Pokemon
+from models.pokemon import Pokemon, PokemonEvolucion, TipoPokemon
 from models.tipo import Tipo
 from models.movimiento import Movimiento
 from models.estadisticas import Estadistica
@@ -165,6 +165,94 @@ def cargar_tipos(types_names_path: str) -> list[Tipo]:
     return types
 
 
+def cargar_evoluciones_por_pokemon(
+    pokemon_id: int, pokemon_evolutions_path: str
+) -> list[int]:
+    evolutions_id = []
+    with open(pokemon_evolutions_path) as f:
+        pokemon_evolutions_content = csv.DictReader(f, delimiter=",")
+        for evolution_by_pokemon in pokemon_evolutions_content:
+            if int(evolution_by_pokemon["id"]) == pokemon_id:
+                evolutions_id.append(int(evolution_by_pokemon["evolution_id"]))
+    return evolutions_id
+
+
+def mostar_evoluciones_por_pokemon(
+    evoluciones_id: list[int], pokemon_path: str
+) -> list[PokemonEvolucion]:
+    evolutions: list[PokemonEvolucion] = []
+    with open(pokemon_path) as f:
+        pokemons_basic_content = csv.DictReader(f, delimiter=",")
+        for pokemon_basic_content in pokemons_basic_content:
+            if int(pokemon_basic_content["id"]) in evoluciones_id:
+                new_evolution: PokemonEvolucion = PokemonEvolucion(
+                    id=int(pokemon_basic_content["id"]),
+                    imagen=f"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{int(pokemon_basic_content["id"])}.png",
+                    nombre=str(pokemon_basic_content["identifier"]),
+                )
+                evolutions.append(new_evolution)
+    return evolutions
+
+
+def cargar_tipos_por_id_Pokemon(pokemon_id: int, pokemon_types_path: str) -> list[int]:
+    types_id: list[int] = []
+    with open(pokemon_types_path) as f:
+        pokemons_types_by_id = csv.DictReader(f, delimiter=",")
+        for pokemon_type_by_id in pokemons_types_by_id:
+            if int(pokemon_type_by_id["pokemon_id"]) == pokemon_id:
+                types_id.append(int(pokemon_type_by_id["type_id"]))
+    return types_id
+
+
+def nombre_por_id(id: int, type_names_path: str) -> str:
+    with open(type_names_path) as f:
+        nombres_tipos_por_id = csv.DictReader(f, delimiter=",")
+        for nombre_tipo_por_id in nombres_tipos_por_id:
+            if (
+                int(nombre_tipo_por_id["type_id"]) == id
+                and int(nombre_tipo_por_id["local_language_id"]) == 7
+            ):
+                return str(nombre_tipo_por_id["name"])
+
+
+def debilidades_por_id(id: int, type_efficacy_path: str) -> list[int]:
+    id_debilidades: list[int] = []
+    with open(type_efficacy_path) as f:
+        all_efficacies = csv.DictReader(f, delimiter=",")
+        for efficacy in all_efficacies:
+            if (
+                int(efficacy["target_type_id"]) == id
+                and int(efficacy["damage_factor"]) == 200
+            ):
+                id_debilidades.append(int(efficacy["damage_type_id"]))
+    return id_debilidades
+
+
+def cargar_tipos_y_debilidades(
+    pokemon_id: int,
+    pokemon_types_path: str,
+    type_names_path: str,
+    type_efficay_path: str,
+) -> list[TipoPokemon]:
+    lista_id_tipos = cargar_tipos_por_id_Pokemon(pokemon_id, pokemon_types_path)
+    tipos_pokemon: list[TipoPokemon] = []
+    for tipo in lista_id_tipos:
+        lista_tipos_nombre = nombre_por_id(tipo, type_names_path)
+        lista_debilidades_id = debilidades_por_id(tipo, type_efficay_path)
+        debilidades: list[Tipo] = []
+        for debilidad_id in lista_debilidades_id:
+            nombre_debilidad = nombre_por_id(debilidad_id, type_names_path)
+            nueva_debilidad: Tipo = Tipo(
+                id=int(debilidad_id), nombre=str(nombre_debilidad)
+            )
+            debilidades.append(nueva_debilidad)
+        tipo_pokemon: TipoPokemon = TipoPokemon(
+            id=int(tipo), nombre=str(lista_tipos_nombre), debilidad=debilidades
+        )
+        tipos_pokemon.append(tipo_pokemon)
+    return tipos_pokemon
+
+
 def cargar_pokemons(pokemon_path: str, stats_path: str) -> None:
     pokemons = []
     with open(pokemon_path, encoding="utf-8") as f:
@@ -177,7 +265,20 @@ def cargar_pokemons(pokemon_path: str, stats_path: str) -> None:
         pokemon_height = int(pokemon["height"]) / 10
         pokemon_weight = int(pokemon["weight"]) / 10
         pokemon_stat = cargar_estadisticas(stats_path, pokemon_id)
-
+        # cargar evoluciones
+        pokemon_evolutions_id = cargar_evoluciones_por_pokemon(
+            pokemon_id, "data/pokemon_evolutions.csv"
+        )
+        pokemon_evolutions = mostar_evoluciones_por_pokemon(
+            pokemon_evolutions_id, "data/pokemon.csv"
+        )
+        # cargar tipos
+        pokemon_type = cargar_tipos_y_debilidades(
+            pokemon_id,
+            "data/pokemon_types.csv",
+            "data/type_names.csv",
+            "data/type_efficacy.csv",
+        )
         pokemons.append(
             Pokemon(
                 id=pokemon_id,
@@ -185,9 +286,9 @@ def cargar_pokemons(pokemon_path: str, stats_path: str) -> None:
                 imagen=pokemon_image,
                 altura=pokemon_height,
                 peso=pokemon_weight,
-                tipos=[],
+                tipos=pokemon_type,
                 estadisticas=pokemon_stat,
-                evoluciones=[],
+                evoluciones=pokemon_evolutions,
                 movimientos_huevo=[],
                 movimientos_maquina=[],
                 movimientos_nivel=[],
