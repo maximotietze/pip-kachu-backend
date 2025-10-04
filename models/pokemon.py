@@ -1,35 +1,38 @@
 from pydantic import BaseModel
+from models.estadisticas import Estadistica
+from models.tipo import Tipo, TipoPokemon
 
 
-class Tipo(BaseModel):
+class PokemonReducido(BaseModel):
     id: int
     nombre: str
+    imagen: str
+    tipos: list[Tipo]
 
 
-class Estadisticas(BaseModel):
-    ataque: int
-    defensa: int
-    ataque_especial: int
-    defensa_especial: int
-    puntos_de_golpe: int
-    velocidad: int
+class PokemonIntegrante(BaseModel):
+    id: int
+    imagen: str
+    nombre: str
+    estadisticas: Estadistica
+    tipos: list[Tipo]
 
 
-class Evoluciones(BaseModel):
+class PokemonMovimiento(BaseModel):
+    id: int
+    imagen: str
+    nombre: str
+    altura: float
+    peso: float
+
+
+class PokemonEvolucion(BaseModel):
     id: int
     imagen: str
     nombre: str
 
 
-class Movimientos(BaseModel):
-    id: int
-    nombre: str
-    tipo: list[Tipo]
-    categoria: str
-    potencia: int
-    precision: int
-    usos: int
-    efecto: str
+from models.movimiento import MovimientoReducido
 
 
 class Pokemon(BaseModel):
@@ -38,19 +41,9 @@ class Pokemon(BaseModel):
     imagen: str
     altura: float
     peso: float
-    tipo: list[Tipo]
-    estadisticas: Estadisticas
-    evoluciones: list[Evoluciones] | None = None
-    movimientos_huevo: list[Movimientos] | None = None
-    movimientos_huevo: list[Movimientos] | None = None
-    movimientos_huevo: list[Movimientos] | None = None
-
-
-class Equipo(BaseModel):
-    id: int
-    nombre: str
-    integrantes: list[Pokemon]
-
-
-class Error(BaseModel):
-    detalle: str
+    tipos: list[TipoPokemon]
+    estadisticas: Estadistica
+    evoluciones: list[PokemonEvolucion]
+    movimientos_huevo: list[MovimientoReducido]
+    movimientos_maquina: list[MovimientoReducido]
+    movimientos_nivel: list[MovimientoReducido]
