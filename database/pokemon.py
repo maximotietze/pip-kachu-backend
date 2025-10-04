@@ -1,5 +1,6 @@
 from models.pokemon import Pokemon, PokemonReducido
 from models.error import Error
+from fastapi import HTTPException, status
 
 
 class DBPokemons:
@@ -9,11 +10,13 @@ class DBPokemons:
     def cargar_pokemons(self, pokemons: list[Pokemon]) -> None:
         self.pokemons = pokemons
 
-    def buscar_pokemon(self, id) -> Pokemon | Error:
+    def buscar_pokemon(self, id) -> Pokemon:
         for pokemon in self.pokemons:
             if id == pokemon.id:
                 return pokemon
-        return Error(detalle="Pokemon no encontrado")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Pokemon no encontrado"
+        )
 
     def lista_pokemon_reducido(self) -> list[PokemonReducido]:
         pokemons_reducidos = []

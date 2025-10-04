@@ -1,5 +1,6 @@
 from models.movimiento import Movimiento, MovimientoReducido
 from models.error import Error
+from fastapi import HTTPException, status
 
 
 class DBMovimientos:
@@ -9,11 +10,13 @@ class DBMovimientos:
     def cargar_movimientos(self, movimientos: list[Movimiento]) -> None:
         self.movimientos = movimientos
 
-    def buscar_movimiento(self, id) -> Movimiento | Error:
+    def buscar_movimiento(self, id) -> Movimiento:
         for movimiento in self.movimientos:
             if id == movimiento.id:
                 return movimiento
-        return Error(detalle="Movimiento no encontrado")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Movimiento no encontrado"
+        )
 
     def lista_movimientos_reducido(self) -> list[MovimientoReducido]:
         movimientos_reducidos = []

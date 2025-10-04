@@ -12,6 +12,6 @@ def lista(db: DBPokemonsDep) -> list[PokemonReducido]:
     return db.lista_pokemon_reducido()
 
 
-@router.get("/{id}")
-def mostrar_pokemon(db: DBPokemonsDep, id: int) -> Pokemon | Error:
+@router.get("/{id}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
+def mostrar_pokemon(db: DBPokemonsDep, id: int) -> Pokemon:
     return db.buscar_pokemon(id)
