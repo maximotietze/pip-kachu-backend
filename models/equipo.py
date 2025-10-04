@@ -14,5 +14,5 @@ class EquipoReducido(BaseModel):
     cantidad_integrantes: int
 
 
-class EquipoCrear(BaseModel):
+class CrearEquipo(BaseModel):
     nombre: str
