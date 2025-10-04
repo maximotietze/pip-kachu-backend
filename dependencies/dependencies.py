@@ -2,7 +2,9 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from database.database import DBPokemons, DBMovimientos, DBEquipos
+from database.pokemon import DBPokemons
+from database.movimiento import DBMovimientos
+from database.equipo import DBEquipos
 
 __database_instance_pokemons = None
 __database_instance_movimientos = None
