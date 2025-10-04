@@ -173,7 +173,7 @@ def cargar_pokemons(pokemon_path: str, stats_path: str) -> None:
     for pokemon in pokemons_csv:
         pokemon_id = int(pokemon["id"])
         pokemon_name = pokemon["identifier"]
-        pokemon_image = f"https=//raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{pokemon_id}.png"
+        pokemon_image = f"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{pokemon_id}.png"
         pokemon_height = int(pokemon["height"]) / 10
         pokemon_weight = int(pokemon["weight"]) / 10
         pokemon_stat = cargar_estadisticas(stats_path, pokemon_id)
