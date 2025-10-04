@@ -15,3 +15,14 @@ def lista(db: DBPokemonsDep) -> list[PokemonReducido]:
 @router.get("/{id}")
 def mostrar_pokemon(db: DBPokemonsDep, id: int) -> Pokemon | Error:
     return db.buscar_pokemon(id)
+
+
+@router.get("")
+
+def filtrar_pokemon(
+    db: DBPokemonsDep, tipo: int | None = None, nombre_parcial: str | None = None
+) -> list[PokemonReducido]:
+    if tipo is None and nombre_parcial is None:
+        return db.lista_pokemon_reducido()
+    else:
+        return db.filtrar_pokemons(tipo=tipo, nombre_parcial=nombre_parcial)

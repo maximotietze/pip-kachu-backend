@@ -27,3 +27,27 @@ class DBPokemons:
                 )
             )
         return pokemons_reducidos
+    
+    def filtrar_pokemons(
+        self, tipo: int | None = None, nombre_parcial: str | None = None
+    ) -> list[PokemonReducido]:
+
+        lista_pokemon = self.lista_pokemon_reducido()
+
+        if tipo is not None:
+            filtrados = []
+            for pokemon in lista_pokemon:
+                if tipo in pokemon.tipos:
+                    filtrados.append(pokemon)
+            lista_pokemon = filtrados
+
+        if nombre_parcial is not None:
+            filtrados = []
+            for pokemon in lista_pokemon:
+                if nombre_parcial.lower() in pokemon.nombre.lower():
+                    filtrados.append(pokemon)
+            lista_pokemon = filtrados
+
+        return lista_pokemon
+    
+
