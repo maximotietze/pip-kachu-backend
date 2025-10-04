@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from models.estadisticas import Estadistica
 from models.tipo import Tipo, TipoPokemon
 
