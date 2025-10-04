@@ -7,18 +7,12 @@ from models.error import Error
 router = APIRouter()
 
 
-@router.get("/")
-def lista(db: DBPokemonsDep) -> list[PokemonReducido]:
-    return db.lista_pokemon_reducido()
-
-
 @router.get("/{id}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
 def mostrar_pokemon(db: DBPokemonsDep, id: int) -> Pokemon:
     return db.buscar_pokemon(id)
 
 
 @router.get("")
-
 def filtrar_pokemon(
     db: DBPokemonsDep, tipo: int | None = None, nombre_parcial: str | None = None
 ) -> list[PokemonReducido]:

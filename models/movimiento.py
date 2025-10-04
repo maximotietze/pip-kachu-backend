@@ -26,3 +26,7 @@ class MovimientoReducido(BaseModel):
     precision: int
     usos: int
     efecto: str
+
+
+class AgregarMovimiento(BaseModel):
+    id_movimiento: int

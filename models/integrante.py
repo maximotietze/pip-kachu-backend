@@ -8,3 +8,13 @@ class Integrante(BaseModel):
     apodo: str
     pokemon: PokemonIntegrante
     movimientos: list[Movimiento]
+
+
+class AgregarIntegrante(BaseModel):
+    id_pokemon: int
+    apodo: str
+
+
+class EditarIntegrante(BaseModel):
+    apodo: str
+    movimientos: list[int]
