@@ -43,7 +43,7 @@ class Pokemon(BaseModel):
     peso: float
     tipos: list[TipoPokemon]
     estadisticas: Estadistica
-    evoluciones: list[PokemonEvolucion] = Field(default_factory=list)
+    evoluciones: list[PokemonEvolucion]
     movimientos_huevo: list[MovimientoReducido]
     movimientos_maquina: list[MovimientoReducido]
     movimientos_nivel: list[MovimientoReducido]
