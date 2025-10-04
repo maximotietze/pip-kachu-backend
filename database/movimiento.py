@@ -1,4 +1,5 @@
 from models.movimiento import Movimiento, MovimientoReducido
+from models.tipo import Tipo
 from models.error import Error
 from fastapi import HTTPException, status
 
@@ -23,6 +24,7 @@ class DBMovimientos:
         for movimiento in self.movimientos:
             movimiento_id = movimiento.id
             movimiento_name = movimiento.nombre
+            movimiento_tipo = movimiento.tipo
             movimiento_category = movimiento.categoria
             movimiento_power = movimiento.potencia
             movimiento_accuracy = movimiento.precision
@@ -32,7 +34,7 @@ class DBMovimientos:
                 MovimientoReducido(
                     id=movimiento_id,
                     nombre=movimiento_name,
-                    tipo=[],
+                    tipo=movimiento_tipo,
                     categoria=movimiento_category,
                     potencia=movimiento_power,
                     precision=movimiento_accuracy,

@@ -7,7 +7,7 @@ from models.error import Error
 router = APIRouter()
 
 
-@router.get("/")
+@router.get("")
 def lista(db: DBMovimientosDep) -> list[MovimientoReducido]:
     return db.lista_movimientos_reducido()
 
@@ -15,4 +15,3 @@ def lista(db: DBMovimientosDep) -> list[MovimientoReducido]:
 @router.get("/{id}")
 def mostrar_movimiento(db: DBMovimientosDep, id: int) -> Movimiento:
     return db.buscar_movimiento(id)
-

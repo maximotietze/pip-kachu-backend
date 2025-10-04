@@ -4,11 +4,13 @@ from fastapi import HTTPException, status
 
 
 class DBEquipos:
-    # no tiene uso ahora y esta mal, ignorar
     def __init__(self):
         self.equipos = []
 
-    def agregar_equipo(self, nombre_equipo) -> Equipo:
+    def cargar_equipos(self, equipos: list[Equipo]) -> None:
+        self.equipos = equipos
+
+    def crear_equipo(self, nombre_equipo) -> Equipo:
         for equipo in self.equipos:
             if equipo.nombre == nombre_equipo:
                 raise HTTPException(
@@ -16,10 +18,21 @@ class DBEquipos:
                     detail=f"El equipo {nombre_equipo} ya existe",
                 )
         id_equipo = len(self.equipos) + 1
+        nuevo_equipo = Equipo(id=id_equipo, nombre=nombre_equipo, integrantes=[])
+        self.equipos.append(nuevo_equipo)
         return Equipo(id=id_equipo, nombre=nombre_equipo, integrantes=[])
 
-    def cargar_equipos(self, equipos: list[EquipoReducido]) -> None:
-        self.equipos = equipos
-
     def lista_equipos(self) -> list[EquipoReducido]:
-        return self.equipos
+        equipos_reducidos = []
+        for equipo in self.equipos:
+            id_equipo = equipo.id
+            nombre_equipo = equipo.nombre
+            cantidad_integrantes_equipo = len(equipo.integrantes)
+            equipos_reducidos.append(
+                EquipoReducido(
+                    id=id_equipo,
+                    nombre=nombre_equipo,
+                    cantidad_integrantes=cantidad_integrantes_equipo,
+                )
+            )
+        return equipos_reducidos
