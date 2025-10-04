@@ -6,7 +6,7 @@ from models.tipo import Tipo
 class Movimiento(BaseModel):
     id: int
     nombre: str
-    tipo: list[Tipo]
+    tipo: Tipo
     categoria: str
     potencia: int
     precision: int
@@ -20,7 +20,7 @@ class Movimiento(BaseModel):
 class MovimientoReducido(BaseModel):
     id: int
     nombre: str
-    tipo: list[Tipo]
+    tipo: Tipo
     categoria: str
     potencia: int
     precision: int
