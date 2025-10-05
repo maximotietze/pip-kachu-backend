@@ -1,6 +1,10 @@
 from models.equipo import Equipo, EquipoReducido
 from models.error import Error
 from fastapi import HTTPException, status
+from itertools import count
+
+
+_id_counter=count(1)
 
 
 class DBEquipos:
@@ -10,17 +14,18 @@ class DBEquipos:
     def cargar_equipos(self, equipos: list[Equipo]) -> None:
         self.equipos = equipos
 
-    def crear_equipo(self, nombre_equipo) -> Equipo:
+    def crear_equipo(self, nombre_equipo: str) -> Equipo:
+        #revisa si ya existe un equipo con el mismo nombre
         for equipo in self.equipos:
             if equipo.nombre == nombre_equipo:
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
                     detail=f"El equipo {nombre_equipo} ya existe",
                 )
-        id_equipo = len(self.equipos) + 1
-        nuevo_equipo = Equipo(id=id_equipo, nombre=nombre_equipo, integrantes=[])
+        #crear un nuevo equipo con ID autoincremental   
+        nuevo_equipo = Equipo(nombre=nombre_equipo)
         self.equipos.append(nuevo_equipo)
-        return Equipo(id=id_equipo, nombre=nombre_equipo, integrantes=[])
+        return nuevo_equipo
 
     def lista_equipos(self) -> list[EquipoReducido]:
         equipos_reducidos = []
@@ -41,6 +46,6 @@ class DBEquipos:
         for equipo in self.equipos:
             if id ==equipo.id:
                 return equipo
-        raise(HTTPException(status_code=status.HTTP_404))
+        raise(HTTPException(status_code=status.HTTP_404,detail=f"El equipo con id {id} no existe"))
     
 
