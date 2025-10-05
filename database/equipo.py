@@ -36,3 +36,11 @@ class DBEquipos:
                 )
             )
         return equipos_reducidos
+    
+    def mostrar_equipo(self,id : int) -> Equipo:
+        for equipo in self.equipos:
+            if id ==equipo.id:
+                return equipo
+        raise(HTTPException(status_code=status.HTTP_404))
+    
+
