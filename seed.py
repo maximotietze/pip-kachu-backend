@@ -1,6 +1,6 @@
 from models.pokemon import Pokemon, PokemonEvolucion, TipoPokemon, PokemonMovimiento
 from models.tipo import Tipo
-from models.movimiento import Movimiento
+from models.movimiento import Movimiento, MovimientoReducido
 from models.estadisticas import Estadistica
 import csv
 import os
@@ -27,9 +27,6 @@ def seed():
     pokemon_evolutions = os.path.join(repository_root, "data", "pokemon_evolutions.csv")
     pokemon_types = os.path.join(repository_root, "data", "pokemon_types.csv")
     pokemon_moves = os.path.join(repository_root, "data", "pokemon_moves.csv")
-    pokemon_move_methods = os.path.join(
-        repository_root, "data", "pokemon_move_methods.csv"
-    )
     type_names = os.path.join(repository_root, "data", "type_names.csv")
     types_efficacy = os.path.join(repository_root, "data", "type_efficacy.csv")
     move_damage_class_prose = os.path.join(
@@ -41,7 +38,17 @@ def seed():
     stats = os.path.join(repository_root, "data", "pokemon_stats.csv")
 
     cargar_pokemons(
-        pokemon, pokemon_evolutions, pokemon_types, stats, type_names, types_efficacy
+        pokemon,
+        pokemon_evolutions,
+        pokemon_types,
+        pokemon_moves,
+        stats,
+        type_names,
+        types_efficacy,
+        move_damage_class_prose,
+        move_effect_prose,
+        moves,
+        moves_name,
     )
     cargar_tipos(type_names)
     cargar_movimientos(
@@ -92,44 +99,19 @@ def cargar_movimientos(
     types_names_path: str,
     pokemon_path: str,
     pokemon_moves_path: str,
-) -> None:
-
-    movements = lista_movimientos(
+):
+    movements: list[Movimiento] = []
+    movimientos_reducidos = lista_movimientos_reducido(
         move_damage_class_prose_path,
         move_effect_prose_path,
         moves_path,
         moves_name_path,
         types_names_path,
-        pokemon_path,
-        pokemon_moves_path,
     )
 
-    get_database_movimientos().cargar_movimientos(sorted(movements, key=lambda x: x.id))
-
-
-def lista_movimientos(
-    move_damage_class_prose_path: str,
-    move_effect_prose_path: str,
-    moves_path: str,
-    moves_name_path: str,
-    types_names_path: str,
-    pokemon_path: str,
-    pokemon_moves_path: str,
-):
-    movements = []
     pokemons_movimiento = lista_pokemons_movimientos(pokemon_path)
-    with open(move_damage_class_prose_path, encoding="utf-8") as f1, open(
-        move_effect_prose_path, encoding="utf-8"
-    ) as f2, open(moves_path, encoding="utf-8") as f3, open(
-        pokemon_moves_path, encoding="utf-8"
-    ) as f4:
-        move_damage_class_prose_csv = csv.DictReader(f1, delimiter=",")
-        move_effect_prose_csv = list(csv.DictReader(f2, delimiter=","))
-        moves_csv = csv.DictReader(f3, delimiter=",")
-        pokemon_moves_csv = list(csv.DictReader(f4, delimiter=","))
-
-        movements_name = nombre_movimiento(moves_name_path)
-        types = cargar_tipos(types_names_path)
+    with open(pokemon_moves_path, encoding="utf-8") as f:
+        pokemon_moves_csv = list(csv.DictReader(f, delimiter=","))
 
         move_index = {}
         for move in pokemon_moves_csv:
@@ -146,44 +128,7 @@ def lista_movimientos(
                 move_index[move_id] = []
             move_index[move_id].append(formato)
 
-        for move in moves_csv:
-            move_id = int(move["id"])
-            for movement_name in movements_name:
-                if movement_name["move_id"] == move_id:
-                    move_name = movement_name["move_name"]
-
-            for type in types:
-                if type.id == int(move["type_id"]):
-                    move_type = type
-
-            damage_class_id = move["damage_class_id"]
-
-            if move["power"] == "":
-                move_power = 0
-            else:
-                move_power = int(move["power"])
-            if move["accuracy"] == "":
-                move_accuracy = 0
-            else:
-                move_accuracy = int(move["accuracy"])
-            if move["pp"] == "":
-                move_pp = 0
-            else:
-                move_pp = int(move["pp"])
-
-            effect_id = move["effect_id"]
-
-            for damage_class in move_damage_class_prose_csv:
-                if (
-                    damage_class["local_language_id"] == str(LANGUAGE_SPANISH)
-                    and damage_class["move_damage_class_id"] == damage_class_id
-                ):
-                    move_category = damage_class["name"]
-
-            for effect in move_effect_prose_csv:
-                if effect["move_effect_id"] == effect_id:
-                    move_effect = effect["short_effect"]
-
+        for move in movimientos_reducidos:
             lista_huevo = []
             lista_maquina = []
             lista_nivel = []
@@ -191,8 +136,8 @@ def lista_movimientos(
             maquina_ids = set()
             nivel_ids = set()
 
-            if move_id in move_index:
-                for dict in move_index[move_id]:
+            if move.id in move_index:
+                for dict in move_index[move.id]:
                     pokemon_id = dict["pokemon_id"]
                     pokemon_move_method = dict["pokemon_move_method_id"]
                     for pokemon in pokemons_movimiento:
@@ -212,20 +157,22 @@ def lista_movimientos(
 
             movements.append(
                 Movimiento(
-                    id=move_id,
-                    nombre=move_name,
-                    tipo=move_type,
-                    categoria=move_category,
-                    potencia=move_power,
-                    precision=move_accuracy,
-                    usos=move_pp,
-                    efecto=move_effect,
+                    id=move.id,
+                    nombre=move.nombre,
+                    tipo=move.tipo,
+                    categoria=move.categoria,
+                    potencia=move.potencia,
+                    precision=move.precision,
+                    usos=move.usos,
+                    efecto=move.efecto,
                     pokemon_por_huevo=lista_huevo,
                     pokemon_por_maquina=lista_maquina,
                     pokemon_por_nivel=lista_nivel,
                 )
             )
-        return movements
+        get_database_movimientos().cargar_movimientos(
+            sorted(movements, key=lambda x: x.id)
+        )
 
 
 def nombre_movimiento(moves_name_path: str) -> list:
@@ -343,17 +290,47 @@ def cargar_tipos_y_debilidades(
     return tipos_pokemon
 
 
-def lista_pokemons(
+def cargar_pokemons(
     pokemon_path: str,
     pokemon_evolutions_path: str,
     pokemon_types_path: str,
+    pokemon_moves_path: str,
     stats_path: str,
     types_names_path: str,
     types_efficacy_path: str,
-) -> list[Pokemon]:
-    pokemons = []
-    with open(pokemon_path, encoding="utf-8") as f:
-        pokemons_csv = csv.DictReader(f, delimiter=",")
+    move_damage_class_prose_path: str,
+    move_effect_prose_path: str,
+    moves_path: str,
+    moves_name_path: str,
+) -> None:
+    pokemons: list[Pokemon] = []
+    movimientos_reducidos: list[MovimientoReducido] = lista_movimientos_reducido(
+        move_damage_class_prose_path,
+        move_effect_prose_path,
+        moves_path,
+        moves_name_path,
+        types_names_path,
+    )
+    with open(pokemon_path, encoding="utf-8") as f1, open(
+        pokemon_moves_path, encoding="utf-8"
+    ) as f2:
+        pokemons_csv = csv.DictReader(f1, delimiter=",")
+        pokemon_moves_csv = csv.DictReader(f2, delimiter=",")
+
+        pokemon_index = {}
+        for pokemon in pokemon_moves_csv:
+            pokemon_id = int(pokemon["pokemon_id"])
+            move_id = int(pokemon["move_id"])
+            pokemon_move_method = int(pokemon["pokemon_move_method_id"])
+            version_group_id = int(pokemon["version_group_id"])
+            formato = {
+                "move_id": move_id,
+                "pokemon_move_method_id": pokemon_move_method,
+                "version_group_id": version_group_id,
+            }
+            if pokemon_id not in pokemon_index:
+                pokemon_index[pokemon_id] = []
+            pokemon_index[pokemon_id].append(formato)
 
         for pokemon in pokemons_csv:
             pokemon_id = int(pokemon["id"])
@@ -373,6 +350,28 @@ def lista_pokemons(
             pokemon_type = cargar_tipos_y_debilidades(
                 pokemon_id, pokemon_types_path, types_names_path, types_efficacy_path
             )
+
+            lista_huevo = []
+            lista_maquina = []
+            lista_nivel = []
+            huevo_ids = set()
+            maquina_ids = set()
+            nivel_ids = set()
+            if pokemon_id in pokemon_index:
+                for dict in pokemon_index[pokemon_id]:
+                    pokemon_move_method = dict["pokemon_move_method_id"]
+                    for move in movimientos_reducidos:
+                        if move.id == dict["move_id"]:
+                            if move.id not in huevo_ids and pokemon_move_method == 2:
+                                lista_huevo.append(move)
+                                huevo_ids.add(move.id)
+                            if move.id not in maquina_ids and pokemon_move_method == 4:
+                                lista_maquina.append(move)
+                                maquina_ids.add(move.id)
+                            if move.id not in nivel_ids and pokemon_move_method == 1:
+                                lista_nivel.append(move)
+                                nivel_ids.add(move.id)
+
             pokemons.append(
                 Pokemon(
                     id=pokemon_id,
@@ -383,16 +382,16 @@ def lista_pokemons(
                     tipos=pokemon_type,
                     estadisticas=pokemon_stat,
                     evoluciones=pokemon_evolutions,
-                    movimientos_huevo=[],
-                    movimientos_maquina=[],
-                    movimientos_nivel=[],
+                    movimientos_huevo=lista_huevo,
+                    movimientos_maquina=lista_maquina,
+                    movimientos_nivel=lista_nivel,
                 )
             )
-        return pokemons
+        get_database_pokemons().cargar_pokemons(sorted(pokemons, key=lambda x: x.id))
 
 
 def lista_pokemons_movimientos(pokemon_path: str) -> list[PokemonMovimiento]:
-    pokemons_movimiento = []
+    pokemons_movimiento: list[PokemonMovimiento] = []
     with open(pokemon_path, encoding="utf-8") as f:
         pokemons_csv = csv.DictReader(f, delimiter=",")
 
@@ -415,21 +414,72 @@ def lista_pokemons_movimientos(pokemon_path: str) -> list[PokemonMovimiento]:
         return pokemons_movimiento
 
 
-def cargar_pokemons(
-    pokemon_path: str,
-    pokemon_evolutions_path: str,
-    pokemon_types_path: str,
-    stats_path: str,
+def lista_movimientos_reducido(
+    move_damage_class_prose_path: str,
+    move_effect_prose_path: str,
+    moves_path: str,
+    moves_name_path: str,
     types_names_path: str,
-    types_efficacy_path: str,
-) -> None:
-    pokemons = lista_pokemons(
-        pokemon_path,
-        pokemon_evolutions_path,
-        pokemon_types_path,
-        stats_path,
-        types_names_path,
-        types_efficacy_path,
-    )
+) -> list[MovimientoReducido]:
+    movimientos: list[MovimientoReducido] = []
+    with open(move_damage_class_prose_path, encoding="utf-8") as f1, open(
+        move_effect_prose_path, encoding="utf-8"
+    ) as f2, open(moves_path, encoding="utf-8") as f3:
+        move_damage_class_prose_csv = list(csv.DictReader(f1, delimiter=","))
+        move_effect_prose_csv = list(csv.DictReader(f2, delimiter=","))
+        moves_csv = list(csv.DictReader(f3, delimiter=","))
 
-    get_database_pokemons().cargar_pokemons(sorted(pokemons, key=lambda x: x.id))
+        movements_name = nombre_movimiento(moves_name_path)
+        types = cargar_tipos(types_names_path)
+
+        for move in moves_csv:
+            move_id = int(move["id"])
+            for movement_name in movements_name:
+                if movement_name["move_id"] == move_id:
+                    move_name = movement_name["move_name"]
+
+            for type in types:
+                if type.id == int(move["type_id"]):
+                    move_type = type
+
+            damage_class_id = move["damage_class_id"]
+
+            if move["power"] == "":
+                move_power = 0
+            else:
+                move_power = int(move["power"])
+            if move["accuracy"] == "":
+                move_accuracy = 0
+            else:
+                move_accuracy = int(move["accuracy"])
+            if move["pp"] == "":
+                move_pp = 0
+            else:
+                move_pp = int(move["pp"])
+
+            effect_id = move["effect_id"]
+
+            for damage_class in move_damage_class_prose_csv:
+                if (
+                    damage_class["local_language_id"] == str(LANGUAGE_SPANISH)
+                    and damage_class["move_damage_class_id"] == damage_class_id
+                ):
+                    move_category = damage_class["name"]
+
+            for effect in move_effect_prose_csv:
+                if effect["move_effect_id"] == effect_id:
+                    move_effect = effect["short_effect"]
+
+            movimientos.append(
+                MovimientoReducido(
+                    id=move_id,
+                    nombre=move_name,
+                    tipo=move_type,
+                    categoria=move_category,
+                    potencia=move_power,
+                    precision=move_accuracy,
+                    usos=move_pp,
+                    efecto=move_effect,
+                )
+            )
+    return movimientos
