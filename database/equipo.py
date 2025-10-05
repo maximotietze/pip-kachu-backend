@@ -1,10 +1,10 @@
-from models.equipo import Equipo, EquipoReducido
+from models.equipo import Equipo, EquipoReducido, CrearEquipo
 from models.error import Error
 from fastapi import HTTPException, status
 from itertools import count
 
 
-_id_counter=count(1)
+_id_counter = count(1)
 
 
 class DBEquipos:
@@ -14,16 +14,16 @@ class DBEquipos:
     def cargar_equipos(self, equipos: list[Equipo]) -> None:
         self.equipos = equipos
 
-    def crear_equipo(self, nombre_equipo: str) -> Equipo:
-        #revisa si ya existe un equipo con el mismo nombre
+    def crear_equipo(self, crear_equipo: CrearEquipo) -> Equipo:
+        # revisa si ya existe un equipo con el mismo nombre
         for equipo in self.equipos:
-            if equipo.nombre == nombre_equipo:
+            if equipo.nombre == crear_equipo.nombre:
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
-                    detail=f"El equipo {nombre_equipo} ya existe",
+                    detail=f"El equipo {crear_equipo} ya existe",
                 )
-        #crear un nuevo equipo con ID autoincremental   
-        nuevo_equipo = Equipo(nombre=nombre_equipo)
+        # crear un nuevo equipo con ID autoincremental
+        nuevo_equipo = Equipo(nombre=crear_equipo.nombre)
         self.equipos.append(nuevo_equipo)
         return nuevo_equipo
 
@@ -41,11 +41,13 @@ class DBEquipos:
                 )
             )
         return equipos_reducidos
-    
-    def mostrar_equipo(self,id : int) -> Equipo:
-        for equipo in self.equipos:
-            if id ==equipo.id:
-                return equipo
-        raise(HTTPException(status_code=status.HTTP_404,detail=f"El equipo con id {id} no existe"))
-    
 
+    def mostrar_equipo(self, id: int) -> Equipo:
+        for equipo in self.equipos:
+            if id == equipo.id:
+                return equipo
+        raise (
+            HTTPException(
+                status_code=status.HTTP_404, detail=f"El equipo con id {id} no existe"
+            )
+        )
