@@ -160,7 +160,7 @@ def nombre_movimiento(moves_name_path: str) -> list:
             move_id = int(move["move_id"])
             move_name = move["name"]
             moves.append({"move_id": move_id, "move_name": move_name})
-
+    
     return moves
 
 
