@@ -3,6 +3,7 @@ from fastapi import APIRouter, status
 from dependencies.dependencies import DBEquiposDep
 from models.equipo import Equipo, EquipoReducido, CrearEquipo
 from models.error import Error
+from models.integrante import AgregarIntegrante, Integrante
 
 router = APIRouter()
 
@@ -15,6 +16,13 @@ def list(db: DBEquiposDep) -> list[EquipoReducido]:
 @router.get("/{id}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
 def show(db: DBEquiposDep, id: int) -> Equipo:
     return db.mostrar_equipo(id)
+
+
+@router.post("/{id}/integrantes")
+def create(
+    id: int, db: DBEquiposDep, integrante_nuevo: AgregarIntegrante
+) -> Integrante:
+    return db.agregar_integrante(id, integrante_nuevo)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
