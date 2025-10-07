@@ -247,6 +247,12 @@ class DBEquipos:
                             status_code=status.HTTP_400_BAD_REQUEST,
                             detail=f"No se puede agregar el movimiento. el integrante ya cuenta con 4 movimientos",
                         )
-
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail=f"ID de intregrante invalido",
+                    )
                     # aca lanzaria que el id_integrante es invalido
-            # aca lanzaria que no existe el id de ese equipo
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"No existe el ID del equipo",
+            )
