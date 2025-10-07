@@ -4,6 +4,8 @@ from dependencies.dependencies import DBEquiposDep
 from models.equipo import Equipo, EquipoReducido, CrearEquipo
 from models.error import Error
 from models.integrante import AgregarIntegrante, Integrante
+from models.movimiento import AgregarMovimiento, MovimientoReducido
+
 
 router = APIRouter()
 
@@ -23,6 +25,13 @@ def create(
     id: int, db: DBEquiposDep, integrante_nuevo: AgregarIntegrante
 ) -> Integrante:
     return db.agregar_integrante(id, integrante_nuevo)
+
+
+@router.post("/{id_equipo}/integrantes/{id_integrante}/movimientos")
+def create(
+    id_equipo: int, id_integrante: int, movimiento: AgregarMovimiento, db: DBEquiposDep
+) -> MovimientoReducido:
+    return db.agregar_movimiento_integrante(id_equipo, id_integrante, movimiento)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
