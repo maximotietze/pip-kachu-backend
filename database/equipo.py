@@ -1,6 +1,6 @@
 from models.equipo import Equipo, EquipoReducido, CrearEquipo
 from models.error import Error
-from models.integrante import AgregarIntegrante, Integrante
+from models.integrante import AgregarIntegrante, Integrante, EditarIntegrante
 from models.pokemon import PokemonReducido
 from models.tipo import Tipo
 from models.movimiento import AgregarMovimiento, MovimientoReducido
@@ -236,6 +236,7 @@ class DBEquipos:
                                     "data/moves.csv",
                                 )
                             )
+
                             integrante.movimientos.append(movimiento_nuevo)
                             return movimiento_nuevo
                         if not validar_movimiento_pokemon:
@@ -256,3 +257,52 @@ class DBEquipos:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"No existe el ID del equipo",
             )
+
+    def editar_integrante_equipo(
+        self,
+        id_equipo: int,
+        id_integrante: int,
+        nueva_informacion_integrante: EditarIntegrante,
+    ) -> Integrante:
+        for equipo in self.equipos:
+            if equipo.id == id_equipo:
+                for integrante in equipo.integrantes:
+                    if integrante.id == id_integrante:
+                        nuevos_movimientos: list[MovimientoReducido] = []
+                        for movimiento_id in nueva_informacion_integrante.movimientos:
+                            if len(nueva_informacion_integrante.movimientos) > 4:
+                                raise HTTPException(
+                                    status_code=status.HTTP_400_BAD_REQUEST,
+                                    detail=f"Mas de 4 movimientos ingresados. El máximo es 4.",
+                                )
+                            movimiento_nuevo = AgregarMovimiento(
+                                id_movimiento=movimiento_id
+                            )
+                            validar_movimiento_pokemon = validar_movimiento(
+                                integrante.id,
+                                movimiento_nuevo,
+                                "data/pokemon_moves.csv",
+                            )
+                            if validar_movimiento_pokemon:
+                                movimiento: MovimientoReducido = (
+                                    devolver_informacion_segun_id_movimiento(
+                                        movimiento_nuevo,
+                                        "data/move_names.csv",
+                                        "data/type_names.csv",
+                                        "data/moves.csv",
+                                    )
+                                )
+                                nuevos_movimientos.append(movimiento)
+                            else:
+                                raise HTTPException(
+                                    status_code=status.HTTP_400_BAD_REQUEST,
+                                    detail=f"Movimiento {movimiento_id} invalido para el id {integrante.id}",
+                                )
+
+                        nueva_informacion = Integrante(
+                            id=integrante.id,
+                            apodo=nueva_informacion_integrante.apodo,
+                            pokemon=integrante.pokemon,
+                            movimientos=nuevos_movimientos,
+                        )
+                        return nueva_informacion
