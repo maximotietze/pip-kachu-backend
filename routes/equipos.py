@@ -3,7 +3,7 @@ from fastapi import APIRouter, status
 from dependencies.dependencies import DBEquiposDep
 from models.equipo import Equipo, EquipoReducido, CrearEquipo
 from models.error import Error
-from models.integrante import AgregarIntegrante, Integrante
+from models.integrante import AgregarIntegrante, Integrante, EditarIntegrante
 from models.movimiento import AgregarMovimiento, MovimientoReducido
 
 
@@ -32,6 +32,18 @@ def create(
     id_equipo: int, id_integrante: int, movimiento: AgregarMovimiento, db: DBEquiposDep
 ) -> MovimientoReducido:
     return db.agregar_movimiento_integrante(id_equipo, id_integrante, movimiento)
+
+
+@router.put("/{id_equipo}/integrantes/{id_integrante}")
+def update(
+    id_equipo: int,
+    id_integrante: int,
+    db: DBEquiposDep,
+    nueva_informacion_integrante: EditarIntegrante,
+) -> Integrante:
+    return db.editar_integrante_equipo(
+        id_equipo, id_integrante, nueva_informacion_integrante
+    )
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
