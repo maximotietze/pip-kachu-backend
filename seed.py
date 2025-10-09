@@ -507,9 +507,9 @@ def lista_movimientos_reducido(
         tipos = cargar_tipos(tipos_nombres_ruta)  # Lista de tipos
         # Recorro el archivo y cargo los movimientos en la lista
         for movimiento in movimientos_csv:
-            move_id = int(movimiento["id"])
+            movimiento_id = int(movimiento["id"])
             for nombre in movimientos_nombres:
-                if nombre["move_id"] == move_id:
+                if nombre["move_id"] == movimiento_id:
                     movimiento_nombre = nombre["move_name"]
 
             for tipo in tipos:
@@ -562,7 +562,7 @@ def lista_movimientos_reducido(
 
             movimientos.append(
                 MovimientoReducido(
-                    id=move_id,
+                    id=movimiento_id,
                     nombre=movimiento_nombre,
                     tipo=movimiento_tipo,
                     categoria=movimiento_categoria,
