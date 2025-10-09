@@ -581,9 +581,9 @@ def cargar_tipos(tipos_nombres_ruta: str) -> list[Tipo]:
     with open(
         tipos_nombres_ruta, encoding="utf-8"
     ) as f:  # Abro el archivo de nombres de tipos
-        tipos_names_csv = csv.DictReader(f, delimiter=",")
+        tipos_nombres_csv = csv.DictReader(f, delimiter=",")
 
-        for tipo in tipos_names_csv:
+        for tipo in tipos_nombres_csv:
             if tipo["local_language_id"] == str(LENGUAJE_ID):
                 tipo_id = int(tipo["type_id"])
                 tipo_nombre = tipo["name"]
