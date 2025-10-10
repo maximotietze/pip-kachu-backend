@@ -1,6 +1,6 @@
-from models.pokemon import Pokemon, PokemonEvolucion, TipoPokemon, PokemonMovimiento
+from models.pokemon import Pokemon, PokemonEvolucion, TipoPokemon
 from models.tipo import Tipo
-from models.movimiento import Movimiento, MovimientoReducido
+from models.movimiento import Movimiento, MovimientoReducido, PokemonMovimiento
 from models.estadisticas import Estadistica
 import csv
 import os
@@ -145,27 +145,28 @@ def cargar_pokemons(
             # Buscamos los movimientos del Pokemon en el índice
             if pokemon_id in pokemon_indice:
                 for dict in pokemon_indice[pokemon_id]:
+                    movimiento_id = dict["move_id"]
                     pokemon_movimiento_metodo = dict["pokemon_move_method_id"]
                     for movimiento in movimientos_reducidos:
                         if (
-                            movimiento.id == dict["move_id"]
+                            movimiento.id == movimiento_id
                         ):  # Si el id del movimiento coincide
                             if (
-                                movimiento.id not in huevo_ids
-                                and pokemon_movimiento_metodo == 2
-                            ):  # Primera condicion para que no se repitan en la lista
+                                pokemon_movimiento_metodo == 2
+                                and movimiento.id not in huevo_ids
+                            ):  # Segunda condicion para que no se repitan en la lista
                                 lista_huevo.append(movimiento)
                                 huevo_ids.add(movimiento.id)
                             if (
-                                movimiento.id not in maquina_ids
-                                and pokemon_movimiento_metodo == 4
-                            ):  # Primera condicion para que no se repitan en la lista
+                                pokemon_movimiento_metodo == 4
+                                and movimiento.id not in maquina_ids
+                            ):  # Segunda condicion para que no se repitan en la lista
                                 lista_maquina.append(movimiento)
                                 maquina_ids.add(movimiento.id)
                             if (
-                                movimiento.id not in nivel_ids
-                                and pokemon_movimiento_metodo == 1
-                            ):  # Primera condicion para que no se repitan en la lista
+                                pokemon_movimiento_metodo == 1
+                                and movimiento.id not in nivel_ids
+                            ):  # Segunda condicion para que no se repitan en la lista
                                 lista_nivel.append(movimiento)
                                 nivel_ids.add(movimiento.id)
             # Creamos el objeto Pokemon y lo appendeamos a la lista
@@ -403,19 +404,19 @@ def cargar_movimientos(
                             if (
                                 pokemon_movimiento_metodo == 2
                                 and pokemon.id not in huevo_ids
-                            ):  # Primera condicion para que no se repitan en la lista
+                            ):  # Segunda condicion para que no se repitan en la lista
                                 lista_huevo.append(pokemon)
                                 huevo_ids.add(pokemon.id)
                             if (
                                 pokemon_movimiento_metodo == 4
                                 and pokemon.id not in maquina_ids
-                            ):  # Primera condicion para que no se repitan en la lista
+                            ):  # Segunda condicion para que no se repitan en la lista
                                 lista_maquina.append(pokemon)
                                 maquina_ids.add(pokemon.id)
                             if (
                                 pokemon_movimiento_metodo == 1
                                 and pokemon.id not in nivel_ids
-                            ):  # Primera condicion para que no se repitan en la lista
+                            ):  # Segunda condicion para que no se repitan en la lista
                                 lista_nivel.append(pokemon)
                                 nivel_ids.add(pokemon.id)
 

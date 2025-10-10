@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
 from models.estadisticas import Estadistica
 from models.tipo import Tipo, TipoPokemon
+from models.movimiento import MovimientoReducido
 
 
 class PokemonReducido(BaseModel):
@@ -18,21 +19,10 @@ class PokemonIntegrante(BaseModel):
     tipos: list[Tipo]
 
 
-class PokemonMovimiento(BaseModel):
-    id: int
-    imagen: str
-    nombre: str
-    altura: float
-    peso: float
-
-
 class PokemonEvolucion(BaseModel):
     id: int
     imagen: str
     nombre: str
-
-
-from models.movimiento import MovimientoReducido
 
 
 class Pokemon(BaseModel):
