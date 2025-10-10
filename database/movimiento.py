@@ -19,7 +19,7 @@ class DBMovimientos:
             status_code=status.HTTP_404_NOT_FOUND, detail="Movimiento no encontrado"
         )
 
-    def lista_movimientos_reducido(self) -> list[MovimientoReducido]:
+    def lista_movimientos_reducido(self) -> list:
         movimientos_reducidos = []
         for movimiento in self.movimientos:
             movimiento_id = movimiento.id

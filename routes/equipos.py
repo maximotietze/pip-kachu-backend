@@ -20,3 +20,11 @@ def show(db: DBEquiposDep, id: int) -> Equipo:
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create(db: DBEquiposDep, equipo_a_crear: CrearEquipo) -> Equipo:
     return db.crear_equipo(equipo_a_crear)
+
+
+@router.put(
+    "/{id}",
+    responses={status.HTTP_404_NOT_FOUND: {"model": Error}},
+)
+def actualizar(db: DBEquiposDep, id: int, cambiar_nombre: CrearEquipo):
+    return db.modificar(id, cambiar_nombre)

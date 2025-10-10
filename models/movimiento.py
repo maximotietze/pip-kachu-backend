@@ -1,6 +1,13 @@
 from pydantic import BaseModel
-from models.pokemon import PokemonMovimiento
 from models.tipo import Tipo
+
+
+class PokemonMovimiento(BaseModel):
+    id: int
+    imagen: str
+    nombre: str
+    altura: float
+    peso: float
 
 
 class Movimiento(BaseModel):

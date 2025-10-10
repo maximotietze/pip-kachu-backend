@@ -51,3 +51,14 @@ class DBEquipos:
                 status_code=status.HTTP_404, detail=f"El equipo con id {id} no existe"
             )
         )
+
+    def modificar(self, id: int, cambiar_nombre: CrearEquipo) -> Equipo:
+        for equipo in self.equipos:
+            if id == equipo.id:
+                equipo.nombre = cambiar_nombre.nombre
+                return equipo
+
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"El equipo con id {id} no existe",
+        )

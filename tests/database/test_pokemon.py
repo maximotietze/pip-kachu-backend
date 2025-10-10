@@ -116,7 +116,7 @@ class TestDBPokemons:
         filtrados = db.filtrar_pokemons(tipo=4, nombre_parcial="nido")
         assert filtrados == [nidorina_reducido]
 
-    def test_filtrar_no_match(self, db):
+    def test_filtrar_no_encontrado(self, db):
         db.cargar_pokemons([nidorina])
         filtrados = db.filtrar_pokemons(tipo=99, nombre_parcial="zz")
         assert filtrados == []
