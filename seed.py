@@ -6,6 +6,7 @@ import csv
 import os
 from dependencies.dependencies import (
     get_database_pokemons,
+    get_database_equipos,
     get_database_movimientos,
 )
 
@@ -187,7 +188,10 @@ def cargar_pokemons(
             )
         get_database_pokemons().cargar_pokemons(
             sorted(pokemons, key=lambda x: x.id)
-        )  # Ordenamos la lista por id y la cargamos en la base de datos
+        )  # Ordenamos la lista por id y la cargamos en la base de datos de pokemons
+        get_database_equipos().cargar_pokemons(
+            sorted(pokemons, key=lambda x: x.id)
+        )  # Ordenamos la lista por id y la cargamos en la base de datos de equipos
 
 
 # Funcion que carga las estadisticas de un pokemon
@@ -437,7 +441,10 @@ def cargar_movimientos(
             )  # Creo el objeto Movimiento y lo appendeo a la lista
         get_database_movimientos().cargar_movimientos(
             sorted(movimientos, key=lambda x: x.id)
-        )  # Ordenamos la lista por id y la cargamos en la base de datos
+        )  # Ordenamos la lista por id y la cargamos en la base de datos de movimientos
+        get_database_equipos().cargar_movimientos(
+            sorted(movimientos, key=lambda x: x.id)
+        )  # Ordenamos la lista por id y la cargamos en la base de datos de equipos
 
 
 # Funcion que carga los nombres de los movimientos en español

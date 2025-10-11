@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from routes import pokemon, movimientos, equipos, integrantes
+from routes import pokemon, movimientos, equipos
 
 api_router = APIRouter()
 api_router.include_router(pokemon.router, prefix="/api/pokemon", tags=["pokemon"])
