@@ -8,4 +8,3 @@ api_router.include_router(
     movimientos.router, prefix="/api/movimientos", tags=["movimientos"]
 )
 api_router.include_router(equipos.router, prefix="/api/equipos", tags=["equipos"])
-api_router.include_router(integrantes.router, prefix="/api/equipos", tags=["equipos"])

@@ -3,34 +3,72 @@ from fastapi import APIRouter, status
 from dependencies.dependencies import DBEquiposDep
 from models.equipo import Equipo, EquipoReducido, CrearEquipo
 from models.error import Error
-
+from models.integrante import AgregarIntegrante, Integrante, EditarIntegrante
+from models.movimiento import AgregarMovimiento, MovimientoReducido
 
 router = APIRouter()
 
 
-@router.get("/{id}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
-def show(db: DBEquiposDep, id: int) -> Equipo:
-    return db.mostrar_equipo(id)
+@router.get("/{equipo_id}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
+def get_equipo(db: DBEquiposDep, equipo_id: int) -> Equipo:
+    return db.mostrar_equipo(equipo_id)
 
 
 @router.get("")
-def list(db: DBEquiposDep) -> list[EquipoReducido]:
+def list_equipos(db: DBEquiposDep) -> list[EquipoReducido]:
     return db.lista_equipos()
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def create(db: DBEquiposDep, equipo_a_crear: CrearEquipo) -> Equipo:
-    return db.crear_equipo(equipo_a_crear)
+def create_equipo(db: DBEquiposDep, equipo_data: CrearEquipo) -> Equipo:
+    return db.crear_equipo(equipo_data)
 
 
 @router.put(
-    "/{id_equipo}",
+    "/{equipo_id}",
     responses={status.HTTP_404_NOT_FOUND: {"model": Error}},
 )
-def update(db: DBEquiposDep, id_equipo: int, cambiar_nombre: CrearEquipo):
-    return db.modificar(id_equipo, cambiar_nombre)
+def update_equipo(db: DBEquiposDep, equipo_id: int, nuevo_nombre: CrearEquipo):
+    return db.modificar(equipo_id, nuevo_nombre)
 
 
-@router.delete("/{id}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
-def delete_equipo(db: DBEquiposDep, id: int) -> Equipo:
-    return db.eliminar_equipo(id)
+@router.delete("/{equipo_id}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
+def delete_equipo(db: DBEquiposDep, equipo_id: int) -> Equipo:
+    return db.eliminar_equipo(equipo_id)
+
+
+@router.post("/{equipo_id}/integrantes")
+def add_integrante(
+    equipo_id: int, db: DBEquiposDep, integrante_data: AgregarIntegrante
+) -> Integrante:
+    return db.agregar_integrante(equipo_id, integrante_data)
+
+
+@router.post("/{equipo_id}/integrantes/{integrante_id}/movimientos")
+def add_movimiento_integrante(
+    equipo_id: int,
+    integrante_id: int,
+    movimiento_data: AgregarMovimiento,
+    db: DBEquiposDep,
+) -> MovimientoReducido:
+    return db.agregar_movimiento_integrante(equipo_id, integrante_id, movimiento_data)
+
+
+@router.put("/{equipo_id}/integrantes/{integrante_id}")
+def update_integrante(
+    equipo_id: int,
+    integrante_id: int,
+    db: DBEquiposDep,
+    integrante_data: EditarIntegrante,
+) -> Integrante:
+    return db.editar_integrante_equipo(equipo_id, integrante_id, integrante_data)
+
+
+@router.delete(
+    "/{equipo_id}/integrantes/{integrante_id}",
+    responses={status.HTTP_404_NOT_FOUND: {"model": Error}},
+)
+def delete_integrante(
+    db: DBEquiposDep, equipo_id: int, integrante_id: int
+) -> Integrante:
+    return db.eliminar_integrante(equipo_id, integrante_id)
