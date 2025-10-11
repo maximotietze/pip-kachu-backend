@@ -1,4 +1,6 @@
 from models.equipo import Equipo, EquipoReducido
+from models.pokemon import Pokemon
+from models.movimiento import Movimiento
 from models.error import Error
 from fastapi import HTTPException, status
 
@@ -6,9 +8,17 @@ from fastapi import HTTPException, status
 class DBEquipos:
     def __init__(self):
         self.equipos = []
+        self.pokemons = []
+        self.movimientos = []
 
     def cargar_equipos(self, equipos: list[Equipo]) -> None:
         self.equipos = equipos
+
+    def cargar_pokemons(self, pokemons: list[Pokemon]) -> None:
+        self.pokemons = pokemons
+
+    def cargar_movimientos(self, movimientos: list[Movimiento]) -> None:
+        self.movimientos = movimientos
 
     def crear_equipo(self, nombre_equipo) -> Equipo:
         for equipo in self.equipos:
