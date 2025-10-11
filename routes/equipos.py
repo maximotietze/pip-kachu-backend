@@ -49,3 +49,16 @@ def update(
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create(db: DBEquiposDep, equipo_a_crear: CrearEquipo) -> Equipo:
     return db.crear_equipo(equipo_a_crear)
+
+
+@router.delete("/{id}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
+def delete_equipo(db: DBEquiposDep, id: int) -> Equipo:
+    return db.eliminar_equipo(id)
+
+
+@router.delete(
+    "/{id}/integrantes/{integrante_id}",
+    responses={status.HTTP_404_NOT_FOUND: {"model": Error}},
+)
+def delete_integrante(db: DBEquiposDep, id: int, integrante_id: int) -> Integrante:
+    return db.eliminar_integrante(id, integrante_id)
