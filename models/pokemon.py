@@ -1,7 +1,10 @@
-from pydantic import BaseModel, Field
 from models.estadisticas import Estadistica
 from models.tipo import Tipo, TipoPokemon
 from models.movimiento import MovimientoReducido
+
+from pydantic import BaseModel
+
+# Clases relacionadas con los pokemons
 
 
 class PokemonReducido(BaseModel):

@@ -1,6 +1,8 @@
 from pydantic import BaseModel
 from models.integrante import Integrante, IntegranteReducido
 
+# Clases relacionadas con los equipos
+
 
 class EquipoCompleto(BaseModel):
     id: int

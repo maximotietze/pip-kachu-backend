@@ -10,6 +10,8 @@ __database_instance_pokemons = None
 __database_instance_movimientos = None
 __database_instance_equipos = None
 
+# Inicializa las instancias de las bases de datos
+
 
 def init_dep() -> None:
     global __database_instance_pokemons
