@@ -293,8 +293,9 @@ class DBEquipos:
                         if len(movimientos_nuevos) != len(integrante_info.movimientos):
                             raise HTTPException(
                                 status_code=status.HTTP_404_NOT_FOUND,
-                                detail=f"Movimientos invalidos ingresados por el pokemon asociado al integrante",
+                                detail=f" movimientos  invalidos para el Pokémon asociado al integrante. ",
                             )
+                        # me fijo que no haya movimientos repetidos
                         return integrante
                 # Si no se encuentra el integrante, lanzo una excepcion
                 raise HTTPException(
