@@ -71,18 +71,6 @@ def test_show_equipo(client):
     assert content["integrantes"][0]["apodo"] == "Viborita"
 
 
-""" 
-def test_show_equipo_no_encontrado(client):
-    mock_db.mostrar_equipo.side_effect = HTTPException(
-        status_code=404, detail="Equipo no encontrado"
-    )
-    response = client.get("/api/equipos/999")
-    assert response.status_code == 404
-    content = response.json()
-    assert content["detail"] == "Equipo no encontrado"
-"""
-
-
 def test_create_equipo(client):
     mock_db.crear_equipo.return_value = Equipo(id=3, nombre="EsterEgg", integrantes=[])
     response = client.post("/api/equipos", json={"nombre": "EsterEgg"})
@@ -111,14 +99,14 @@ def test_delete_equipo(client):
 
 
 def test_add_integrante(client):
-    new_integrante = Integrante(id=3, apodo="Champion", pokemon=ekans, movimientos=[])
+    new_integrante = Integrante(id=3, apodo="MirkoMon", pokemon=ekans, movimientos=[])
     mock_db.agregar_integrante.return_value = new_integrante
     response = client.post(
-        "/api/equipos/1/integrantes", json={"id_pokemon": 23, "apodo": "Champion"}
+        "/api/equipos/1/integrantes", json={"id_pokemon": 23, "apodo": "MirkoMon"}
     )
     assert response.status_code == 200
     content = response.json()
-    assert content["apodo"] == "Champion"
+    assert content["apodo"] == "MirkoMon"
 
 
 def test_add_movimiento_integrante(client):
@@ -129,20 +117,6 @@ def test_add_movimiento_integrante(client):
     assert response.status_code == 200
     content = response.json()
     assert content["nombre"] == "Persecución"
-
-
-"""
-def test_add_integrante_mas_de_6(client):
-    mock_db.agregar_integrante.side_effect = HTTPException(
-        status_code=400, detail="No se puede agregar más de 6 integrantes"
-    )
-    response = client.post(
-        "/api/equipos/1/integrantes", json={"id_pokemon": 25, "apodo": "Mirkomon"}
-    )
-    assert response.status_code == 400
-    content = response.json()
-    assert content["detail"] == "No se puede agregar más de 6 integrantes"
-"""
 
 
 def test_edit_integrante(client):
