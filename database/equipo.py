@@ -186,11 +186,13 @@ class DBEquipos:
                                     if movimiento.id in lista_movimientos:
                                         movimientos_nuevos.append(movimiento)
                         integrante.movimientos = movimientos_nuevos
-                        if len(movimientos_nuevos) != len(integrante_info.movimientos):
+                        ids_encontrados = [m.id for m in movimientos_nuevos]
+                        if set(lista_movimientos) != set(ids_encontrados):
                             raise HTTPException(
                                 status_code=status.HTTP_404_NOT_FOUND,
-                                detail=f"Movimientos invalidos ingresados por el pokemon asociado al integrante",
+                                detail=f" movimientos  invalidos para el Pokémon asociado al integrante. ",
                             )
+                        # me fijo que no haya movimientos repetidos
                         return integrante
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
