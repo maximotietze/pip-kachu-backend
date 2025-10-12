@@ -1,6 +1,4 @@
 from models.movimiento import Movimiento, MovimientoReducido
-from models.tipo import Tipo
-from models.error import Error
 from fastapi import HTTPException, status
 
 

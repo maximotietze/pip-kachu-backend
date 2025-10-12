@@ -1,7 +1,12 @@
-from models.equipo import Equipo, EquipoReducido, CrearEquipo
-from models.pokemon import Pokemon, PokemonReducido
+from models.equipo import Equipo, EquipoReducido, EquipoCompleto, CrearEquipo
+from models.pokemon import Pokemon, PokemonReducido, PokemonIntegrante
 from models.movimiento import Movimiento, AgregarMovimiento, MovimientoReducido
-from models.integrante import Integrante, AgregarIntegrante, EditarIntegrante
+from models.integrante import (
+    Integrante,
+    IntegranteReducido,
+    AgregarIntegrante,
+    EditarIntegrante,
+)
 from models.tipo import Tipo
 from fastapi import HTTPException, status
 
@@ -22,10 +27,37 @@ class DBEquipos:
         self.movimientos = movimientos
 
     # endpoint de mostrar equipo completto
-    def mostrar_equipo(self, id_equipo: int) -> Equipo:
+    def mostrar_equipo(self, id_equipo: int) -> EquipoCompleto:
         for equipo in self.equipos:
+            integrantes_completos = []
             if equipo.id == id_equipo:
-                return equipo
+                for integrante in equipo.integrantes:
+                    for pokemon in self.pokemons:
+                        pokemon_tipos = []
+                        if integrante.pokemon.id == pokemon.id:
+                            for tipo in pokemon.tipos:
+                                pokemon_tipos.append(
+                                    Tipo(id=tipo.id, nombre=tipo.nombre)
+                                )
+                            pokemon_integrante = PokemonIntegrante(
+                                id=pokemon.id,
+                                imagen=pokemon.imagen,
+                                nombre=pokemon.nombre,
+                                estadisticas=pokemon.estadisticas,
+                                tipos=pokemon_tipos,
+                            )
+                    integrante_completo = Integrante(
+                        id=integrante.id,
+                        apodo=integrante.apodo,
+                        pokemon=pokemon_integrante,
+                        movimientos=integrante.movimientos,
+                    )
+                    integrantes_completos.append(integrante_completo)
+                return EquipoCompleto(
+                    id=equipo.id,
+                    nombre=equipo.nombre,
+                    integrantes=integrantes_completos,
+                )
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"El equipo con id {id_equipo} no existe",
@@ -80,7 +112,7 @@ class DBEquipos:
 
     def agregar_integrante(
         self, id_equipo: int, integrante_nuevo: AgregarIntegrante
-    ) -> Integrante:
+    ) -> IntegranteReducido:
         pokemons_reducidos = [
             PokemonReducido(
                 id=p.id,
@@ -103,7 +135,7 @@ class DBEquipos:
                             id_integrante = (equipo.integrantes[-1].id) + 1
                         else:  # si la lista está vacía
                             id_integrante = 1
-                        integrante_nuevo: Integrante = Integrante(
+                        integrante_nuevo: IntegranteReducido = IntegranteReducido(
                             id=id_integrante,
                             apodo=integrante_nuevo.apodo,
                             pokemon=pokemon_reducido,
@@ -161,7 +193,7 @@ class DBEquipos:
 
     def editar_integrante(
         self, id_equipo: int, id_integrante: int, integrante_info: EditarIntegrante
-    ) -> Integrante:
+    ) -> IntegranteReducido:
         for equipo in self.equipos:
             if equipo.id == id_equipo:
                 for integrante in equipo.integrantes:
@@ -201,7 +233,9 @@ class DBEquipos:
             detail=f"No existe el equipo con id {id_equipo}",
         )
 
-    def eliminar_integrante(self, id_equipo: int, id_integrante: int) -> Integrante:
+    def eliminar_integrante(
+        self, id_equipo: int, id_integrante: int
+    ) -> IntegranteReducido:
         for equipo in self.equipos:
             if equipo.id == id_equipo:
                 for integrante in equipo.integrantes:
