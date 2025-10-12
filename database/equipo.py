@@ -81,15 +81,19 @@ class DBEquipos:
     def agregar_integrante(
         self, id_equipo: int, integrante_nuevo: AgregarIntegrante
     ) -> Integrante:
-        pokemons_reducidos = [
-            PokemonReducido(
-                id=p.id,
-                nombre=p.nombre,
-                imagen=p.imagen,
-                tipos=[Tipo(id=t.id, nombre=t.nombre) for t in p.tipos],
+        pokemons_reducidos = []
+
+        for pokemon in self.pokemons:
+            tipos = []
+            for tipo_pokemon in pokemon.tipos:
+                tipo = Tipo(id=tipo_pokemon.id, nombre=tipo_pokemon.nombre)
+                tipos.append(tipo)
+
+            pokemon_reducido = PokemonReducido(
+                id=pokemon.id, nombre=pokemon.nombre, imagen=pokemon.imagen, tipos=tipos
             )
-            for p in self.pokemons
-        ]
+            pokemons_reducidos.append(pokemon_reducido)
+
         for equipo in self.equipos:
             if equipo.id == id_equipo:
                 if len(equipo.integrantes) == 6:
