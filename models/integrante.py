@@ -1,9 +1,16 @@
 from pydantic import BaseModel
-from models.pokemon import PokemonReducido
-from models.movimiento import Movimiento, MovimientoReducido
+from models.pokemon import PokemonReducido, PokemonIntegrante
+from models.movimiento import MovimientoReducido
 
 
 class Integrante(BaseModel):
+    id: int
+    apodo: str
+    pokemon: PokemonIntegrante
+    movimientos: list[MovimientoReducido]
+
+
+class IntegranteReducido(BaseModel):
     id: int
     apodo: str
     pokemon: PokemonReducido

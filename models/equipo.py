@@ -1,11 +1,17 @@
 from pydantic import BaseModel
-from models.integrante import Integrante
+from models.integrante import Integrante, IntegranteReducido
+
+
+class EquipoCompleto(BaseModel):
+    id: int
+    nombre: str
+    integrantes: list[Integrante]
 
 
 class Equipo(BaseModel):
     id: int
     nombre: str
-    integrantes: list[Integrante]
+    integrantes: list[IntegranteReducido]
 
 
 class EquipoReducido(BaseModel):

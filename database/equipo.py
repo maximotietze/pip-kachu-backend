@@ -1,7 +1,12 @@
-from models.equipo import Equipo, EquipoReducido, CrearEquipo
-from models.pokemon import Pokemon, PokemonReducido
+from models.equipo import Equipo, EquipoReducido, EquipoCompleto, CrearEquipo
+from models.pokemon import Pokemon, PokemonReducido, PokemonIntegrante
 from models.movimiento import Movimiento, AgregarMovimiento, MovimientoReducido
-from models.integrante import Integrante, AgregarIntegrante, EditarIntegrante
+from models.integrante import (
+    Integrante,
+    IntegranteReducido,
+    AgregarIntegrante,
+    EditarIntegrante,
+)
 from models.tipo import Tipo
 from fastapi import HTTPException, status
 
@@ -22,10 +27,37 @@ class DBEquipos:
         self.movimientos = movimientos
 
     # endpoint de mostrar equipo completto
-    def mostrar_equipo(self, id_equipo: int) -> Equipo:
+    def mostrar_equipo(self, id_equipo: int) -> EquipoCompleto:
         for equipo in self.equipos:
+            integrantes_completos = []
             if equipo.id == id_equipo:
-                return equipo
+                for integrante in equipo.integrantes:
+                    for pokemon in self.pokemons:
+                        pokemon_tipos = []
+                        if integrante.pokemon.id == pokemon.id:
+                            for tipo in pokemon.tipos:
+                                pokemon_tipos.append(
+                                    Tipo(id=tipo.id, nombre=tipo.nombre)
+                                )
+                            pokemon_integrante = PokemonIntegrante(
+                                id=pokemon.id,
+                                imagen=pokemon.imagen,
+                                nombre=pokemon.nombre,
+                                estadisticas=pokemon.estadisticas,
+                                tipos=pokemon_tipos,
+                            )
+                    integrante_completo = Integrante(
+                        id=integrante.id,
+                        apodo=integrante.apodo,
+                        pokemon=pokemon_integrante,
+                        movimientos=integrante.movimientos,
+                    )
+                    integrantes_completos.append(integrante_completo)
+                return EquipoCompleto(
+                    id=equipo.id,
+                    nombre=equipo.nombre,
+                    integrantes=integrantes_completos,
+                )
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"El equipo con id {id_equipo} no existe",
@@ -53,7 +85,7 @@ class DBEquipos:
                     status_code=status.HTTP_409_CONFLICT,
                     detail=f"El equipo {nombre_equipo} ya existe",
                 )
-        id_equipo = len(self.equipos) + 1
+        id_equipo = max((equipo.id for equipo in self.equipos), default=0) + 1
         nuevo_equipo = Equipo(id=id_equipo, nombre=nombre_equipo.nombre, integrantes=[])
         self.equipos.append(nuevo_equipo)
         return Equipo(id=id_equipo, nombre=nombre_equipo.nombre, integrantes=[])
@@ -80,7 +112,7 @@ class DBEquipos:
 
     def agregar_integrante(
         self, id_equipo: int, integrante_nuevo: AgregarIntegrante
-    ) -> Integrante:
+    ) -> IntegranteReducido:
         pokemons_reducidos = [
             PokemonReducido(
                 id=p.id,
@@ -103,7 +135,7 @@ class DBEquipos:
                             id_integrante = (equipo.integrantes[-1].id) + 1
                         else:  # si la lista está vacía
                             id_integrante = 1
-                        integrante_nuevo: Integrante = Integrante(
+                        integrante_nuevo: IntegranteReducido = IntegranteReducido(
                             id=id_integrante,
                             apodo=integrante_nuevo.apodo,
                             pokemon=pokemon_reducido,
@@ -161,7 +193,7 @@ class DBEquipos:
 
     def editar_integrante(
         self, id_equipo: int, id_integrante: int, integrante_info: EditarIntegrante
-    ) -> Integrante:
+    ) -> IntegranteReducido:
         for equipo in self.equipos:
             if equipo.id == id_equipo:
                 for integrante in equipo.integrantes:
@@ -186,11 +218,13 @@ class DBEquipos:
                                     if movimiento.id in lista_movimientos:
                                         movimientos_nuevos.append(movimiento)
                         integrante.movimientos = movimientos_nuevos
-                        if len(movimientos_nuevos) != len(integrante_info.movimientos):
+                        ids_encontrados = [m.id for m in movimientos_nuevos]
+                        if set(lista_movimientos) != set(ids_encontrados):
                             raise HTTPException(
                                 status_code=status.HTTP_404_NOT_FOUND,
-                                detail=f"Movimientos invalidos ingresados por el pokemon asociado al integrante",
+                                detail=f" movimientos  invalidos para el Pokémon asociado al integrante. ",
                             )
+                        # me fijo que no haya movimientos repetidos
                         return integrante
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
@@ -201,7 +235,9 @@ class DBEquipos:
             detail=f"No existe el equipo con id {id_equipo}",
         )
 
-    def eliminar_integrante(self, id_equipo: int, id_integrante: int) -> Integrante:
+    def eliminar_integrante(
+        self, id_equipo: int, id_integrante: int
+    ) -> IntegranteReducido:
         for equipo in self.equipos:
             if equipo.id == id_equipo:
                 for integrante in equipo.integrantes:
