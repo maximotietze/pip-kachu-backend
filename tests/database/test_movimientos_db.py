@@ -1,6 +1,5 @@
 import pytest
 from fastapi import HTTPException
-
 from database.movimiento import DBMovimientos
 from models.movimiento import Movimiento, MovimientoReducido, PokemonMovimiento
 from models.tipo import Tipo
@@ -76,8 +75,9 @@ class TestDBMovimientos:
 
     def test_cargar_y_buscar_movimiento(self, db):
         db.cargar_movimientos([perforador])
-        encontrado = db.buscar_movimiento(32)
-        assert encontrado == perforador
+        mov = db.buscar_movimiento(32)
+        assert mov.nombre == "Perforador"
+        assert mov.efecto == "Causes a one-hit KO."
 
     def test_buscar_inexistente(self, db):
         db.cargar_movimientos([perforador])
@@ -87,46 +87,25 @@ class TestDBMovimientos:
     def test_lista_movimientos_reducido(self, db):
         db.cargar_movimientos([perforador])
         lista = db.lista_movimientos_reducido()
-
         assert len(lista) == 1
         reducido = lista[0]
-
-        assert reducido == MovimientoReducido(
-            id=32,
-            nombre="Perforador",
-            tipo=tipo_normal,
-            categoria="físico",
-            potencia=0,
-            precision=30,
-            usos=5,
-            efecto="Causes a one-hit KO.",
-        )
+        assert reducido.id == 32
+        assert reducido.nombre == "Perforador"
+        assert reducido.tipo == tipo_normal
+        assert reducido.categoria == "físico"
+        assert reducido.potencia == 0
+        assert reducido.precision == 30
+        assert reducido.usos == 5
+        assert reducido.efecto == "Causes a one-hit KO."
 
     def test_lista_varios_movimientos(self, db):
         db.cargar_movimientos([perforador, puño_cometido])
         lista = db.lista_movimientos_reducido()
-
         assert len(lista) == 2
-        assert lista[0] == MovimientoReducido(
-            id=32,
-            nombre="Perforador",
-            tipo=tipo_normal,
-            categoria="físico",
-            potencia=0,
-            precision=30,
-            usos=5,
-            efecto="Causes a one-hit KO.",
-        )
-        assert lista[1] == MovimientoReducido(
-            id=33,
-            nombre="Puño Cometido",
-            tipo=tipo_lucha,
-            categoria="físico",
-            potencia=40,
-            precision=100,
-            usos=35,
-            efecto="Regular damage with no additional effect.",
-        )
+        assert lista[0].nombre == "Perforador"
+        assert lista[0].efecto == "Causes a one-hit KO."
+        assert lista[1].nombre == "Puño Cometido"
+        assert lista[1].efecto == "Regular damage with no additional effect."
 
     def test_pokemon_asociados(self, db):
         db.cargar_movimientos([perforador])

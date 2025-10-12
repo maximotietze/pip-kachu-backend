@@ -3,7 +3,12 @@ from fastapi import HTTPException
 
 from database.equipo import DBEquipos
 from models.equipo import Equipo, EquipoCompleto, EquipoReducido, CrearEquipo
-from models.integrante import Integrante, IntegranteReducido, AgregarIntegrante, EditarIntegrante
+from models.integrante import (
+    Integrante,
+    IntegranteReducido,
+    AgregarIntegrante,
+    EditarIntegrante,
+)
 from models.pokemon import Pokemon, PokemonReducido, PokemonIntegrante
 from models.estadisticas import Estadistica
 from models.tipo import Tipo, TipoPokemon
