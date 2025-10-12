@@ -1,16 +1,17 @@
 from fastapi import APIRouter, status
-
+from models.integrante import AgregarIntegrante, Integrante, EditarIntegrante
 from dependencies.dependencies import DBEquiposDep
 from models.equipo import Equipo, EquipoReducido, CrearEquipo
 from models.error import Error
 from models.integrante import AgregarIntegrante, Integrante, EditarIntegrante
+from models.pokemon import Pokemon, PokemonReducido
 from models.movimiento import AgregarMovimiento, MovimientoReducido
 
 router = APIRouter()
 
 
 @router.get("/{equipo_id}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
-def get_equipo(db: DBEquiposDep, equipo_id: int) -> Equipo:
+def show_equipo(db: DBEquiposDep, equipo_id: int) -> Equipo:
     return db.mostrar_equipo(equipo_id)
 
 
@@ -29,7 +30,7 @@ def create_equipo(db: DBEquiposDep, equipo_data: CrearEquipo) -> Equipo:
     responses={status.HTTP_404_NOT_FOUND: {"model": Error}},
 )
 def update_equipo(db: DBEquiposDep, equipo_id: int, nuevo_nombre: CrearEquipo):
-    return db.modificar(equipo_id, nuevo_nombre)
+    return db.actualizar_equipo(equipo_id, nuevo_nombre)
 
 
 @router.delete("/{equipo_id}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
@@ -51,7 +52,7 @@ def add_movimiento_integrante(
     movimiento_data: AgregarMovimiento,
     db: DBEquiposDep,
 ) -> MovimientoReducido:
-    return db.agregar_movimiento_integrante(equipo_id, integrante_id, movimiento_data)
+    return db.agregar_movimiento(equipo_id, integrante_id, movimiento_data)
 
 
 @router.put("/{equipo_id}/integrantes/{integrante_id}")
@@ -61,7 +62,7 @@ def update_integrante(
     db: DBEquiposDep,
     integrante_data: EditarIntegrante,
 ) -> Integrante:
-    return db.editar_integrante_equipo(equipo_id, integrante_id, integrante_data)
+    return db.editar_integrante(equipo_id, integrante_id, integrante_data)
 
 
 @router.delete(
