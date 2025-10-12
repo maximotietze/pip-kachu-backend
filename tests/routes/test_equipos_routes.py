@@ -100,8 +100,26 @@ def test_show_equipo(client):
     response = client.get("/api/equipos/1")
     assert response.status_code == 200
     content = response.json()
+
+    # Verifico datos del equipo
     assert content["nombre"] == "Equipo Rocket"
-    assert content["integrantes"][0]["apodo"] == "Viborita"
+    integrante = content["integrantes"][0]
+    assert integrante["apodo"] == "Viborita"
+
+    # Verifico Pokémon e estadísticas
+    pokemon = integrante["pokemon"]
+    assert pokemon["nombre"] == "Ekans"
+    assert (
+        pokemon["imagen"]
+        == "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/23.png"
+    )
+    estadisticas = pokemon["estadisticas"]
+    assert estadisticas["ataque"] == 60
+    assert estadisticas["defensa"] == 44
+    assert estadisticas["ataque_especial"] == 40
+    assert estadisticas["defensa_especial"] == 54
+    assert estadisticas["puntos_de_golpe"] == 35
+    assert estadisticas["velocidad"] == 55
 
 
 def test_create_equipo(client):

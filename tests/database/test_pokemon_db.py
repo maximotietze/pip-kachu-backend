@@ -22,7 +22,6 @@ estadisticas_nidorina = Estadistica(
     velocidad=56,
 )
 
-
 evolucion_nidoqueen = PokemonEvolucion(
     id=31,
     imagen="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/31.png",
