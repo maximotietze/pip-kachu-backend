@@ -53,7 +53,7 @@ class DBEquipos:
                     status_code=status.HTTP_409_CONFLICT,
                     detail=f"El equipo {nombre_equipo} ya existe",
                 )
-        id_equipo = len(self.equipos) + 1
+        id_equipo = max((equipo.id for equipo in self.equipos), default=0) + 1
         nuevo_equipo = Equipo(id=id_equipo, nombre=nombre_equipo.nombre, integrantes=[])
         self.equipos.append(nuevo_equipo)
         return Equipo(id=id_equipo, nombre=nombre_equipo.nombre, integrantes=[])
