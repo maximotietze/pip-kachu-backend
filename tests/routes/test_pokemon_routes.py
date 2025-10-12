@@ -1,6 +1,7 @@
 import pytest
 from unittest.mock import MagicMock
 from fastapi.testclient import TestClient
+from fastapi import HTTPException
 
 from main import app
 
@@ -108,6 +109,18 @@ def test_obtener_pokemon_por_id(client):
     assert content["nombre"] == "nidorina"
 
 
+# Test para cuando un pokemon no existe
+def test_obtener_pokemon_por_id_error(client):
+    mock_db.buscar_pokemon.side_effect = HTTPException(
+        status_code=404, detail="Pokémon no encontrado"
+    )
+
+    response = client.get("/api/pokemon/999")
+    assert response.status_code == 404
+    content = response.json()
+    assert content["detail"] == "Pokémon no encontrado"
+
+
 # Tests para filtrar pokemons por tipo
 def test_filtrar_pokemon_por_tipo(client):
     mock_db.filtrar_pokemons.return_value = [nidorina_reducido]
@@ -136,3 +149,15 @@ def test_filtrar_pokemon_por_tipo_y_nombre(client):
     content = response.json()
     assert len(content) == 1
     assert content[0]["id"] == 30
+
+
+# Test de filtrar pokemons cuando no hay coincidencias
+def test_filtrar_pokemon_error(client):
+    mock_db.filtrar_pokemons.side_effect = HTTPException(
+        status_code=404, detail="No se encontraron Pokémon"
+    )
+
+    response = client.get("/api/pokemon?tipo=999")
+    assert response.status_code == 404
+    content = response.json()
+    assert content["detail"] == "No se encontraron Pokémon"

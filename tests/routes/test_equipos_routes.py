@@ -13,6 +13,7 @@ from models.tipo import Tipo
 from models.pokemon import PokemonReducido, PokemonIntegrante
 from models.estadisticas import Estadistica
 
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from main import app
 
@@ -126,6 +127,16 @@ def test_show_equipo(client):
     assert estadisticas["velocidad"] == 55
 
 
+# Test para mostrar si no hay un equipo con esa id
+def test_show_equipo_inexistente(client):
+    mock_db.mostrar_equipo.side_effect = HTTPException(
+        status_code=409, detail="El equipo con id 99 no existe"
+    )
+    response = client.get("/api/equipos/99")
+    assert response.status_code == 409
+    assert response.json() == {"detail": "El equipo con id 99 no existe"}
+
+
 # Test para crear un nuevo equipo
 def test_create_equipo(client):
     mock_db.crear_equipo.return_value = Equipo(id=3, nombre="EasterEgg", integrantes=[])
@@ -170,6 +181,18 @@ def test_add_integrante(client):
     assert content["apodo"] == "Champion"
 
 
+# Test para agregar un integrante con pokemon inexistente
+def test_add_integrante_pokemon_inexistente(client):
+    mock_db.agregar_integrante.side_effect = HTTPException(
+        status_code=409, detail="El pokemon con id 999 no existe"
+    )
+    response = client.post(
+        "/api/equipos/1/integrantes", json={"id_pokemon": 999, "apodo": "Ghost"}
+    )
+    assert response.status_code == 409
+    assert response.json() == {"detail": "El pokemon con id 999 no existe"}
+
+
 # Test para agregar un movimiento a un integrante de un equipo
 def test_add_movimiento_integrante(client):
     mock_db.agregar_movimiento.return_value = persecucion
@@ -183,6 +206,18 @@ def test_add_movimiento_integrante(client):
         content["efecto"]
         == "Has double power against, and can hit, Pokémon attempting to switch out."
     )
+
+
+# Test para agregar un movimiento inválido
+def test_add_movimiento_invalido(client):
+    mock_db.agregar_movimiento.side_effect = HTTPException(
+        status_code=409, detail="Movimiento invalido"
+    )
+    response = client.post(
+        "/api/equipos/1/integrantes/2/movimientos", json={"id_movimiento": 9999}
+    )
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Movimiento invalido"}
 
 
 # Test para editar un integrante de un equipo
