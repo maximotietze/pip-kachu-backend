@@ -1,6 +1,10 @@
 .pytest_cache/
 .venv/
 __pycache__/
+<<<<<<< HEAD
 .vscode/
 _init_.py
 .coverage
+=======
+.vscode/
+>>>>>>> deda278c640beb8e22043ad66461064a2e30fd78

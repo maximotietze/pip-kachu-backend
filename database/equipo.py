@@ -111,10 +111,10 @@ class DBEquipos:
                         )
                         equipo.integrantes.append(integrante_nuevo)
                         return integrante_nuevo
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail=f"El pokemon con id {integrante_nuevo.id_pokemon} no existe",
-            )
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=f"El pokemon con id {integrante_nuevo.id_pokemon} no existe",
+                )
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"El equipo con id {id_equipo} no existe",
@@ -123,7 +123,6 @@ class DBEquipos:
     def agregar_movimiento(
         self, id_equipo: int, id_integrante: int, movimiento: AgregarMovimiento
     ) -> MovimientoReducido:
-
         for equipo in self.equipos:
             if equipo.id == id_equipo:
                 for integrante in equipo.integrantes:
@@ -151,6 +150,14 @@ class DBEquipos:
                             status_code=status.HTTP_409_CONFLICT,
                             detail=f"Movimiento invalido",
                         )
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"No existe el integrante con id {id_integrante}",
+                )
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No existe el equipo con id {id_equipo}",
+        )
 
     def editar_integrante(
         self, id_equipo: int, id_integrante: int, integrante_info: EditarIntegrante
@@ -160,6 +167,11 @@ class DBEquipos:
                 for integrante in equipo.integrantes:
                     if integrante.id == id_integrante:
                         lista_movimientos = integrante_info.movimientos
+                        if len(lista_movimientos) > 4:
+                            raise HTTPException(
+                                status_code=status.HTTP_409_CONFLICT,
+                                detail=f"Demasiados movimientos. El maximo de movimientos por integrante es 4.",
+                            )
                         movimientos_nuevos = []
                         integrante.movimientos = []
                         for pokemon in self.pokemons:
@@ -174,7 +186,20 @@ class DBEquipos:
                                     if movimiento.id in lista_movimientos:
                                         movimientos_nuevos.append(movimiento)
                         integrante.movimientos = movimientos_nuevos
+                        if len(movimientos_nuevos) != len(integrante_info.movimientos):
+                            raise HTTPException(
+                                status_code=status.HTTP_404_NOT_FOUND,
+                                detail=f"Movimientos invalidos ingresados por el pokemon asociado al integrante",
+                            )
                         return integrante
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"No existe el integrante con id {id_integrante}",
+                )
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No existe el equipo con id {id_equipo}",
+        )
 
     def eliminar_integrante(self, id_equipo: int, id_integrante: int) -> Integrante:
         for equipo in self.equipos:

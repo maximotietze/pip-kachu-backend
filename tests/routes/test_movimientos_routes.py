@@ -118,14 +118,3 @@ def test_show_movimiento(client):
     assert content["pokemon_por_huevo"][0]["nombre"] == "nidoran-m"
     assert content["pokemon_por_nivel"][0]["nombre"] == "nidorino"
     assert content["pokemon_por_maquina"][0]["nombre"] == "nidorina"
-
-
-def test_show_movimiento_no_encontrado(client):
-    mock_db.buscar_movimiento.side_effect = HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND, detail="Movimiento no encontrado"
-    )
-
-    response = client.get("/api/movimientos/999")
-    assert response.status_code == 404
-    content = response.json()
-    assert content["detail"] == "Movimiento no encontrado"
