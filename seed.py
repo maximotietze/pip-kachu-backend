@@ -444,7 +444,7 @@ def nombre_movimiento(movimientos_nombres_ruta: str) -> list[dict]:
     # Abro el archivo de nombres de movimientos
     with open(movimientos_nombres_ruta, encoding="utf-8") as f:
         movimientos_nombres_csv = csv.DictReader(f, delimiter=",")
-
+        # Cargamos los nombres de los movimientos en la lista
         for movimiento in movimientos_nombres_csv:
             if movimiento["local_language_id"] == str(LENGUAJE_ID):
                 movimiento_id = int(movimiento["move_id"])
@@ -452,7 +452,6 @@ def nombre_movimiento(movimientos_nombres_ruta: str) -> list[dict]:
                 movimientos.append(
                     {"move_id": movimiento_id, "move_name": movimiento_nombre}
                 )
-
     return movimientos
 
 
@@ -460,7 +459,8 @@ def nombre_movimiento(movimientos_nombres_ruta: str) -> list[dict]:
 def lista_pokemons_movimientos(pokemon_ruta: str) -> list[PokemonMovimiento]:
     # Creo la lista vacia de tipo PokemonMovimiento
     pokemons_movimiento: list[PokemonMovimiento] = []
-    with open(pokemon_ruta, encoding="utf-8") as f:  # Abro el archivo de pokemons
+    # Abro el archivo de pokemons
+    with open(pokemon_ruta, encoding="utf-8") as f:
         pokemons_csv = csv.DictReader(f, delimiter=",")
         # Recorro el archivo y cargo los pokemons en la lista
         for pokemon in pokemons_csv:
@@ -496,7 +496,8 @@ def lista_movimientos_reducido(
         movimientos_csv = csv.DictReader(f1, delimiter=",")
         # Lista de nombres de movimientos en español
         movimientos_nombres = nombre_movimiento(movimientos_nombres_ruta)
-        tipos = cargar_tipos(tipos_nombres_ruta)  # Lista de tipos
+        # Lista de tipos
+        tipos = cargar_tipos(tipos_nombres_ruta)
         # Recorro el archivo y cargo los movimientos en la lista
         for movimiento in movimientos_csv:
             movimiento_id = int(movimiento["id"])
