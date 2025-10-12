@@ -1,16 +1,16 @@
 from models.movimiento import Movimiento, MovimientoReducido
-from models.tipo import Tipo
-from models.error import Error
 from fastapi import HTTPException, status
 
 
 class DBMovimientos:
+    # Base de datos de movimientos
     def __init__(self) -> None:
         self.movimientos = []
 
     def cargar_movimientos(self, movimientos: list[Movimiento]) -> None:
         self.movimientos = movimientos
 
+    # Funcion que busca un movimiento por id
     def buscar_movimiento(self, id) -> Movimiento:
         for movimiento in self.movimientos:
             if id == movimiento.id:
@@ -19,27 +19,30 @@ class DBMovimientos:
             status_code=status.HTTP_404_NOT_FOUND, detail="Movimiento no encontrado"
         )
 
+    # Funcion que lista todos los movimientos en su version reducida
     def lista_movimientos_reducido(self) -> list[MovimientoReducido]:
+        # Lista vacia de todos los movimientos en su version reducida
         movimientos_reducidos = []
+        # Recorro todos los movimientos y los agrego a la lista de movimientos reducidos
         for movimiento in self.movimientos:
-            movimiento_id = movimiento.id
-            movimiento_name = movimiento.nombre
-            movimiento_tipo = movimiento.tipo
-            movimiento_category = movimiento.categoria
-            movimiento_power = movimiento.potencia
-            movimiento_accuracy = movimiento.precision
-            movimiento_pp = movimiento.usos
-            movimiento_effect = movimiento.efecto
+            id_movimiento = movimiento.id
+            nombre_movimiento = movimiento.nombre
+            tipo_movimiento = movimiento.tipo
+            categoria_movimiento = movimiento.categoria
+            potencia_movimiento = movimiento.potencia
+            precision_movimiento = movimiento.precision
+            pp_movimiento = movimiento.usos
+            efecto_movimiento = movimiento.efecto
             movimientos_reducidos.append(
                 MovimientoReducido(
-                    id=movimiento_id,
-                    nombre=movimiento_name,
-                    tipo=movimiento_tipo,
-                    categoria=movimiento_category,
-                    potencia=movimiento_power,
-                    precision=movimiento_accuracy,
-                    usos=movimiento_pp,
-                    efecto=movimiento_effect,
+                    id=id_movimiento,
+                    nombre=nombre_movimiento,
+                    tipo=tipo_movimiento,
+                    categoria=categoria_movimiento,
+                    potencia=potencia_movimiento,
+                    precision=precision_movimiento,
+                    usos=pp_movimiento,
+                    efecto=efecto_movimiento,
                 )
             )
         return movimientos_reducidos

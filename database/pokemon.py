@@ -1,17 +1,18 @@
 from models.pokemon import Pokemon, PokemonReducido
 from models.tipo import Tipo
-from models.error import Error
 
 from fastapi import HTTPException, status
 
 
 class DBPokemons:
+    # Base de datos de pokemons
     def __init__(self) -> None:
         self.pokemons = []
 
     def cargar_pokemons(self, pokemons: list[Pokemon]) -> None:
         self.pokemons = pokemons
 
+    # Funcion que busca un pokemon por id
     def buscar_pokemon(self, id) -> Pokemon:
         for pokemon in self.pokemons:
             if id == pokemon.id:
@@ -20,33 +21,39 @@ class DBPokemons:
             status_code=status.HTTP_404_NOT_FOUND, detail="Pokemon no encontrado"
         )
 
+    # Funcion que lista todos los pokemons en su version reducida
     def lista_pokemon_reducido(self) -> list[PokemonReducido]:
+        # Lista vacia de todos los pokemons en su version reducida
         pokemons_reducidos: list[PokemonReducido] = []
+        # Recorro todos los pokemons y los agrego a la lista de pokemons reducidos
         for pokemon in self.pokemons:
-            pokemon_id = pokemon.id
-            pokemon_name = pokemon.nombre
-            pokemon_image = pokemon.imagen
-            pokemon_types: list[Tipo] = []
+            id_pokemon = pokemon.id
+            nombre_pokemon = pokemon.nombre
+            imagen_pokemon = pokemon.imagen
+            tipos_pokemon: list[Tipo] = []
             for tipo in pokemon.tipos:
-                pokemon_type_id = tipo.id
-                pokemon_type_name = tipo.nombre
-                pokemon_types.append(Tipo(id=pokemon_type_id, nombre=pokemon_type_name))
+                pokemon_tipo_id = tipo.id
+                pokemon_tipo_nombre = tipo.nombre
+                tipos_pokemon.append(
+                    Tipo(id=pokemon_tipo_id, nombre=pokemon_tipo_nombre)
+                )
             pokemons_reducidos.append(
                 PokemonReducido(
-                    id=pokemon_id,
-                    nombre=pokemon_name,
-                    imagen=pokemon_image,
-                    tipos=pokemon_types,
+                    id=id_pokemon,
+                    nombre=nombre_pokemon,
+                    imagen=imagen_pokemon,
+                    tipos=tipos_pokemon,
                 )
             )
         return pokemons_reducidos
 
+    # Funcion que filtra los pokemons por tipo y/o nombre parcial
     def filtrar_pokemons(
         self, tipo: int | None = None, nombre_parcial: str | None = None
     ) -> list[PokemonReducido]:
-
+        # Si no se pasa ningun filtro, devuelve todos los pokemons
         lista_pokemon = self.lista_pokemon_reducido()
-
+        # Filtro por tipo
         if tipo is not None:
             filtrados = []
             for pokemon in lista_pokemon:
@@ -54,7 +61,7 @@ class DBPokemons:
                     if tipo == pokemon_tipo.id:
                         filtrados.append(pokemon)
             lista_pokemon = filtrados
-
+        # Filtro por nombre parcial
         if nombre_parcial is not None:
             filtrados = []
             for pokemon in lista_pokemon:

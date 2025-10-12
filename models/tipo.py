@@ -1,5 +1,7 @@
 from pydantic import BaseModel
 
+# Clases relacionadas con los tipos de un pokemon y movimiento
+
 
 class Tipo(BaseModel):
     id: int
