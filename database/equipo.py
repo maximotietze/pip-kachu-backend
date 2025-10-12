@@ -123,19 +123,7 @@ class DBEquipos:
     def agregar_movimiento(
         self, id_equipo: int, id_integrante: int, movimiento: AgregarMovimiento
     ) -> MovimientoReducido:
-        movimientos_reducidos = [
-            MovimientoReducido(
-                id=p.id,
-                nombre=p.nombre,
-                tipo=p.tipo,
-                categoria=p.categoria,
-                potencia=p.potencia,
-                precision=p.precision,
-                usos=p.usos,
-                efecto=p.efecto,
-            )
-            for p in self.movimientos
-        ]
+
         for equipo in self.equipos:
             if equipo.id == id_equipo:
                 for integrante in equipo.integrantes:
