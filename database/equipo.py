@@ -306,29 +306,3 @@ class DBEquipos:
                             movimientos=nuevos_movimientos,
                         )
                         return nueva_informacion
-
-    def eliminar_equipo(self, id: int) -> Equipo:
-        for equipo in self.equipos:
-            if equipo.id == id:
-                self.equipos.remove(equipo)
-                return equipo
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"El equipo con id {id} no existe",
-        )
-
-    def eliminar_integrante(self, id: int, integrante_id: int) -> Equipo:
-        for equipo in self.equipos:
-            if equipo.id == id:
-                for integrante in equipo.integrantes:
-                    if integrante.id == integrante_id:
-                        equipo.integrantes.remove(integrante)
-                        return integrante
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"El integrante con id {integrante_id} no se encontró en el equipo {id}",
-                )
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"El equipo con id {id} no existe",
-        )
