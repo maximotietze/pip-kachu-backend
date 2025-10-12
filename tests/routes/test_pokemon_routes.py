@@ -1,9 +1,11 @@
-from unittest.mock import MagicMock
 import pytest
+from unittest.mock import MagicMock
 from fastapi.testclient import TestClient
+
 from main import app
 
 from dependencies.dependencies import get_database_pokemons
+
 from models.pokemon import Pokemon, PokemonReducido
 from models.tipo import Tipo, TipoPokemon
 from models.movimiento import MovimientoReducido
@@ -11,15 +13,17 @@ from models.estadisticas import Estadistica
 from models.pokemon import PokemonEvolucion
 
 
+# Fixtures
 @pytest.fixture
 def client():
     return TestClient(app)
 
 
+# Mock de la base de datos
 mock_db = MagicMock()
 app.dependency_overrides[get_database_pokemons] = lambda: mock_db
 
-
+# Datos de prueba
 debilidades_veneno = [Tipo(id=5, nombre="Tierra"), Tipo(id=14, nombre="Psíquico")]
 
 tipo_veneno = TipoPokemon(id=4, nombre="Veneno", debilidad=debilidades_veneno)
@@ -83,6 +87,7 @@ nidorina_reducido = PokemonReducido(
 )
 
 
+# Test que lista pokemons
 def test_list_pokemon(client):
     mock_db.lista_pokemon_reducido.return_value = [nidorina_reducido]
     response = client.get("/api/pokemon/")
@@ -93,6 +98,7 @@ def test_list_pokemon(client):
     assert content[0]["nombre"] == "nidorina"
 
 
+# Test que obtiene un pokemon por id
 def test_obtener_pokemon_por_id(client):
     mock_db.buscar_pokemon.return_value = nidorina
     response = client.get("/api/pokemon/30")
@@ -102,6 +108,7 @@ def test_obtener_pokemon_por_id(client):
     assert content["nombre"] == "nidorina"
 
 
+# Tests para filtrar pokemons por tipo
 def test_filtrar_pokemon_por_tipo(client):
     mock_db.filtrar_pokemons.return_value = [nidorina_reducido]
     response = client.get("/api/pokemon?tipo=4")
@@ -111,6 +118,7 @@ def test_filtrar_pokemon_por_tipo(client):
     assert content[0]["id"] == 30
 
 
+# Test para filtrar pokemons por nombre parcial
 def test_filtrar_pokemon_por_nombre(client):
     mock_db.filtrar_pokemons.return_value = [nidorina_reducido]
     response = client.get("/api/pokemon?nombre_parcial=nido")
@@ -120,6 +128,7 @@ def test_filtrar_pokemon_por_nombre(client):
     assert content[0]["nombre"] == "nidorina"
 
 
+# Test para filtrar pokemons por tipo y nombre parcial
 def test_filtrar_pokemon_por_tipo_y_nombre(client):
     mock_db.filtrar_pokemons.return_value = [nidorina_reducido]
     response = client.get("/api/pokemon?tipo=4&nombre_parcial=nido")
