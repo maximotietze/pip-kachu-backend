@@ -1,5 +1,7 @@
 from pydantic import BaseModel
 
+# Clases relacionadas con las estadisticas de un pokemon
+
 
 class Estadistica(BaseModel):
     ataque: int
