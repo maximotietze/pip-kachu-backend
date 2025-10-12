@@ -1,15 +1,11 @@
 import pytest
+from fastapi import HTTPException
 
 from database.pokemon import DBPokemons
-
 from models.pokemon import Pokemon, PokemonEvolucion, PokemonReducido
 from models.estadisticas import Estadistica
 from models.tipo import Tipo, TipoPokemon
 from models.movimiento import MovimientoReducido
-
-from fastapi import HTTPException
-
-# Datos de prueba
 
 debilidades_veneno = [Tipo(id=5, nombre="Tierra"), Tipo(id=14, nombre="Psíquico")]
 
@@ -79,55 +75,46 @@ nidorina_reducido = PokemonReducido(
 )
 
 
-# Fixture para la base de datos de pokemons
 @pytest.fixture
 def db():
     return DBPokemons()
 
 
 class TestDBPokemons:
-    # Test para verificar que la lista de pokemons está vacía inicialmente
     def test_lista_vacia(self, db):
         assert db.lista_pokemon_reducido() == []
 
-    # Test para cargar pokemons y buscar uno por id
     def test_cargar_y_listar(self, db):
         db.cargar_pokemons([nidorina])
 
         assert db.lista_pokemon_reducido() == [nidorina_reducido]
 
-    # Test para buscar un pokemon válido por id
     def test_buscar_valido(self, db):
         db.cargar_pokemons([nidorina])
         encontrado = db.buscar_pokemon(30)
 
         assert encontrado == nidorina
 
-    # Test para buscar un pokemon inexistente y verificar que lanza una excepción
     def test_buscar_no_existente(self, db):
         db.cargar_pokemons([nidorina])
         with pytest.raises(HTTPException, match="404: Pokemon no encontrado"):
             db.buscar_pokemon(999)
 
-    # Tests para filtrar pokemons por tipo
     def test_filtrar_por_tipo(self, db):
         db.cargar_pokemons([nidorina])
         filtrados = db.filtrar_pokemons(tipo=4)
         assert filtrados == [nidorina_reducido]
 
-    # Tests para filtrar pokemons por nombre parcial
     def test_filtrar_por_nombre_parcial(self, db):
         db.cargar_pokemons([nidorina])
         filtrados = db.filtrar_pokemons(nombre_parcial="nido")
         assert filtrados == [nidorina_reducido]
 
-    # Tests para filtrar pokemons por tipo y nombre parcial
     def test_filtrar_por_tipo_y_nombre(self, db):
         db.cargar_pokemons([nidorina])
         filtrados = db.filtrar_pokemons(tipo=4, nombre_parcial="nido")
         assert filtrados == [nidorina_reducido]
 
-    # Test para filtrar pokemons con filtros que no coinciden con ningún pokemon
     def test_filtrar_no_encontrado(self, db):
         db.cargar_pokemons([nidorina])
         filtrados = db.filtrar_pokemons(tipo=99, nombre_parcial="zz")
