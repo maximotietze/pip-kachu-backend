@@ -1,9 +1,5 @@
 from pydantic import BaseModel
-<<<<<<< HEAD
 from models.pokemon import PokemonReducido
-=======
-from models.pokemon import PokemonIntegrante, PokemonReducido
->>>>>>> deda278c640beb8e22043ad66461064a2e30fd78
 from models.movimiento import Movimiento, MovimientoReducido
 
 
