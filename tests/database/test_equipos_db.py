@@ -2,9 +2,9 @@ import pytest
 from fastapi import HTTPException
 
 from database.equipo import DBEquipos
-from models.equipo import Equipo, EquipoReducido, CrearEquipo
-from models.integrante import Integrante, AgregarIntegrante, EditarIntegrante
-from models.pokemon import Pokemon, PokemonReducido
+from models.equipo import Equipo, EquipoCompleto, EquipoReducido, CrearEquipo
+from models.integrante import Integrante, IntegranteReducido, AgregarIntegrante, EditarIntegrante
+from models.pokemon import Pokemon, PokemonReducido, PokemonIntegrante
 from models.estadisticas import Estadistica
 from models.tipo import Tipo, TipoPokemon
 from models.movimiento import MovimientoReducido, AgregarMovimiento
@@ -60,7 +60,24 @@ nidorina_reducido = PokemonReducido(
 )
 
 
+nidorina_integrante = PokemonIntegrante(
+    id=30,
+    imagen="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/30.png",
+    nombre="nidorina",
+    estadisticas=estadisticas_nidorina,
+    tipos=[Tipo(id=tipo_veneno.id, nombre=tipo_veneno.nombre)],
+)
+
+
 integrante_nidorina = Integrante(
+    id=1,
+    apodo="Nina",
+    pokemon=nidorina_integrante,
+    movimientos=[movimiento_arañazo],
+)
+
+
+integrante_nidorina_reducido = IntegranteReducido(
     id=1,
     apodo="Nina",
     pokemon=nidorina_reducido,
@@ -71,7 +88,7 @@ integrante_nidorina = Integrante(
 equipo_con_integrante = Equipo(
     id=1,
     nombre="Equipo Prueba",
-    integrantes=[integrante_nidorina],
+    integrantes=[integrante_nidorina_reducido],
 )
 
 
@@ -79,6 +96,13 @@ equipo_con_integrante_reducido = EquipoReducido(
     id=1,
     nombre="Equipo Prueba",
     cantidad_integrantes=1,
+)
+
+
+equipo_con_integrante_completo = EquipoCompleto(
+    id=1,
+    nombre="Equipo Prueba",
+    integrantes=[integrante_nidorina],
 )
 
 
@@ -92,7 +116,7 @@ def crear_equipo_con_integrante():
         id=1,
         nombre="Equipo Prueba",
         integrantes=[
-            Integrante(
+            IntegranteReducido(
                 id=1,
                 apodo="Nina",
                 pokemon=nidorina_reducido,
@@ -129,10 +153,11 @@ class TestDBEquipos:
             db.crear_equipo(crear_equipo)
 
     def test_mostrar_equipo_valido(self, db):
+        db.cargar_pokemons([nidorina])
         db.cargar_equipos([equipo_con_integrante])
         encontrado = db.mostrar_equipo(1)
 
-        assert encontrado == equipo_con_integrante
+        assert encontrado == equipo_con_integrante_completo
 
     def test_mostrar_equipo_no_existente(self, db):
         db.cargar_equipos([equipo_con_integrante])
@@ -145,7 +170,7 @@ class TestDBEquipos:
         equipo_actualizado = db.actualizar_equipo(1, CrearEquipo(nombre="Nuevo Nombre"))
 
         assert equipo_actualizado.nombre == "Nuevo Nombre"
-        assert equipo_actualizado.integrantes == [integrante_nidorina]
+        assert equipo_actualizado.integrantes == [integrante_nidorina_reducido]
         assert equipo_actualizado.id == 1
 
     def test_actualizar_equipo_no_existente(self, db):
@@ -171,7 +196,7 @@ class TestDBEquipos:
         db.cargar_equipos([crear_equipo_con_integrante()])
         integrante_eliminado = db.eliminar_integrante(1, 1)
 
-        assert integrante_eliminado == integrante_nidorina
+        assert integrante_eliminado == integrante_nidorina_reducido
 
     def test_eliminar_integrante_equipo_no_existente(self, db):
         db.cargar_equipos([equipo_con_integrante])
