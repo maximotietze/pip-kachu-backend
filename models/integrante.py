@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from models.pokemon import PokemonIntegrante, PokemonReducido
+from models.pokemon import PokemonReducido
 from models.movimiento import Movimiento, MovimientoReducido
 
 
