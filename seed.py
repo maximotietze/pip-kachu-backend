@@ -83,7 +83,8 @@ def cargar_pokemons(
     movimientos_ruta: str,
     movimientos_nombres_ruta: str,
 ) -> None:
-    pokemons: list[Pokemon] = []  # Creo la lista vacia de tipo Pokemon
+    # Creo la lista vacia de tipo Pokemon
+    pokemons: list[Pokemon] = []
     # Cargar movimientos reducidos
     movimientos_reducidos: list[MovimientoReducido] = lista_movimientos_reducido(
         move_damage_class_prose_ruta,
@@ -92,9 +93,10 @@ def cargar_pokemons(
         movimientos_nombres_ruta,
         tipo_nombres_ruta,
     )
+    # Abro los archivos de pokemons y pokemon_moves
     with open(pokemon_ruta, encoding="utf-8") as f1, open(
         pokemon_movimientos_ruta, encoding="utf-8"
-    ) as f2:  # Abro los archivos de pokemons y pokemon_moves
+    ) as f2:
         pokemons_csv = csv.DictReader(f1, delimiter=",")
         pokemon_movimientos_csv = csv.DictReader(f2, delimiter=",")
         # Creamos un índice para acceder rápidamente a los movimientos por pokemon_id
@@ -145,32 +147,31 @@ def cargar_pokemons(
             nivel_ids = set()
             # Buscamos los movimientos del Pokemon en el índice
             if pokemon_id in pokemon_indice:
-                for dict in pokemon_indice[pokemon_id]:
-                    movimiento_id = dict["move_id"]
-                    pokemon_movimiento_metodo = dict["pokemon_move_method_id"]
+                for indice in pokemon_indice[pokemon_id]:
+                    movimiento_id = indice["move_id"]
+                    pokemon_movimiento_metodo = indice["pokemon_move_method_id"]
                     for movimiento in movimientos_reducidos:
-                        if (
-                            movimiento.id == movimiento_id
-                        ):  # Si el id del movimiento coincide
+                        # Si el id del movimiento coincide
+                        if movimiento.id == movimiento_id:
+                            # Segunda condicion en los if para que no se repitan en la lista
                             if (
                                 pokemon_movimiento_metodo == 2
                                 and movimiento.id not in huevo_ids
-                            ):  # Segunda condicion para que no se repitan en la lista
+                            ):
                                 lista_huevo.append(movimiento)
                                 huevo_ids.add(movimiento.id)
                             if (
                                 pokemon_movimiento_metodo == 4
                                 and movimiento.id not in maquina_ids
-                            ):  # Segunda condicion para que no se repitan en la lista
+                            ):
                                 lista_maquina.append(movimiento)
                                 maquina_ids.add(movimiento.id)
                             if (
                                 pokemon_movimiento_metodo == 1
                                 and movimiento.id not in nivel_ids
-                            ):  # Segunda condicion para que no se repitan en la lista
+                            ):
                                 lista_nivel.append(movimiento)
                                 nivel_ids.add(movimiento.id)
-            # Creamos el objeto Pokemon y lo appendeamos a la lista
             pokemons.append(
                 Pokemon(
                     id=pokemon_id,
@@ -186,28 +187,21 @@ def cargar_pokemons(
                     movimientos_nivel=lista_nivel,
                 )
             )
-        get_database_pokemons().cargar_pokemons(
-            sorted(pokemons, key=lambda x: x.id)
-        )  # Ordenamos la lista por id y la cargamos en la base de datos de pokemons
-        get_database_equipos().cargar_pokemons(
-            sorted(pokemons, key=lambda x: x.id)
-        )  # Ordenamos la lista por id y la cargamos en la base de datos de equipos
+        # Ordenamos la lista por id y la cargamos en la base de datos de pokemons
+        get_database_pokemons().cargar_pokemons(sorted(pokemons, key=lambda x: x.id))
+        # Ordenamos la lista por id y la cargamos en la base de datos de equipos
+        get_database_equipos().cargar_pokemons(sorted(pokemons, key=lambda x: x.id))
 
 
 # Funcion que carga las estadisticas de un pokemon
 def cargar_estadisticas(pokemon_estadisticas_ruta: str, pokemon_id: int) -> Estadistica:
-    with open(
-        pokemon_estadisticas_ruta, encoding="utf-8"
-    ) as f:  # Abro el archivo de estadisticas
+    # Abro el archivo de estadisticas
+    with open(pokemon_estadisticas_ruta, encoding="utf-8") as f:
         estadisticas_csv = csv.DictReader(f, delimiter=",")
-        for (
-            estadistica
-        ) in (
-            estadisticas_csv
-        ):  # Recorro el archivo buscando las estadisticas del pokemon
-            if estadistica["pokemon_id"] == str(
-                pokemon_id
-            ):  # Si el id del pokemon coincide
+        # Recorro el archivo buscando las estadisticas del pokemon
+        for estadistica in estadisticas_csv:
+            # Si el id del pokemon coincide
+            if estadistica["pokemon_id"] == str(pokemon_id):
                 if estadistica["stat_id"] == str(ATAQUE_ID):
                     ataque_pokemon = estadistica["base_stat"]
                 if estadistica["stat_id"] == str(DEFENSA_ID):
@@ -222,6 +216,7 @@ def cargar_estadisticas(pokemon_estadisticas_ruta: str, pokemon_id: int) -> Esta
                     velocidad_pokemon = estadistica["base_stat"]
             else:  # Si no coincide el id del pokemon
                 continue
+        # Retorno las estadisticas del pokemon
         return Estadistica(
             ataque=ataque_pokemon,  # type: ignore
             defensa=defensa_pokemon,  # type: ignore
@@ -229,17 +224,17 @@ def cargar_estadisticas(pokemon_estadisticas_ruta: str, pokemon_id: int) -> Esta
             defensa_especial=defensa_especial_pokemon,  # type: ignore
             puntos_de_golpe=puntos_de_golpe_pokemon,  # type: ignore
             velocidad=velocidad_pokemon,  # type: ignore
-        )  # Retorno el objeto Estadistica
+        )
 
 
 # Funcion que busca las id de las evoluciones de un pokemon
 def cargar_evoluciones_por_pokemon(
     pokemon_id: int, pokemon_evoluciones_ruta: str
 ) -> list[int]:
-    evoluciones_id = []  # Lista vacia para guardar las id de las evoluciones
-    with open(
-        pokemon_evoluciones_ruta, encoding="utf-8"
-    ) as f:  # Abro el archivo de evoluciones
+    # Lista vacia para guardar las id de las evoluciones
+    evoluciones_id = []
+    # Abro el archivo de evoluciones
+    with open(pokemon_evoluciones_ruta, encoding="utf-8") as f:
         pokemon_evoluciones_contenido = csv.DictReader(f, delimiter=",")
         for evolucion_por_pokemon in pokemon_evoluciones_contenido:
             if int(evolucion_por_pokemon["id"]) == pokemon_id:
@@ -251,28 +246,29 @@ def cargar_evoluciones_por_pokemon(
 def mostrar_evoluciones_por_pokemon(
     evoluciones_id: list[int], pokemon_ruta: str
 ) -> list[PokemonEvolucion]:
+    # Lista vacia para guardar las evoluciones
     evoluciones: list[PokemonEvolucion] = []
-    with open(pokemon_ruta, encoding="utf-8") as f:  # Abro el archivo de pokemons
+    # Abro el archivo de pokemons
+    with open(pokemon_ruta, encoding="utf-8") as f:
         pokemons_contenido_basico = csv.DictReader(f, delimiter=",")
         for pokemon in pokemons_contenido_basico:
-            if (
-                int(pokemon["id"]) in evoluciones_id
-            ):  # Si la id del pokemon esta en la lista de id de evoluciones
+            # Si la id del pokemon esta en la lista de id de evoluciones
+            if int(pokemon["id"]) in evoluciones_id:
                 nueva_evolucion: PokemonEvolucion = PokemonEvolucion(
                     id=int(pokemon["id"]),
                     imagen=f"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{pokemon["id"]}.png",
                     nombre=str(pokemon["identifier"]),
-                )  # Creo el objeto PokemonEvolucion
+                )
                 evoluciones.append(nueva_evolucion)
     return evoluciones
 
 
 # Funcion que busca las id de los tipos de un pokemon
 def cargar_tipos_por_id_Pokemon(pokemon_id: int, pokemon_tipos_ruta: str) -> list[int]:
-    tipos_id: list[int] = []  # Lista vacia para guardar las id de los tipos
-    with open(
-        pokemon_tipos_ruta, encoding="utf-8"
-    ) as f:  # Abro el archivo de las id de los tipos
+    # Lista vacia para guardar las id de los tipos
+    tipos_id: list[int] = []
+    # Abro el archivo de las id de los tipos
+    with open(pokemon_tipos_ruta, encoding="utf-8") as f:
         pokemons_tipos_por_id = csv.DictReader(f, delimiter=",")
         for pokemon_tipo_por_id in pokemons_tipos_por_id:
             if int(pokemon_tipo_por_id["pokemon_id"]) == pokemon_id:
@@ -282,9 +278,8 @@ def cargar_tipos_por_id_Pokemon(pokemon_id: int, pokemon_tipos_ruta: str) -> lis
 
 # Funcion que busca el nombre de un tipo por su id
 def nombre_por_id(id: int, tipo_nombres_ruta: str) -> str | None:
-    with open(
-        tipo_nombres_ruta, encoding="utf-8"
-    ) as f:  # Abro el archivo de nombres de tipos
+    # Abro el archivo de nombres de tipos
+    with open(tipo_nombres_ruta, encoding="utf-8") as f:
         nombres_tipos_por_id = csv.DictReader(f, delimiter=",")
         for nombre_tipo_por_id in nombres_tipos_por_id:
             if (
@@ -296,10 +291,10 @@ def nombre_por_id(id: int, tipo_nombres_ruta: str) -> str | None:
 
 # Funcion que busca las id de las debilidades de un tipo por su id
 def debilidades_por_id(id: int, tipos_eficacia_ruta: str) -> list[int]:
-    id_debilidades: list[int] = []  # Lista vacia para guardar las id de las debilidades
-    with open(
-        tipos_eficacia_ruta, encoding="utf-8"
-    ) as f:  # Abro el archivo de eficacia de tipos
+    # Lista vacia para guardar las id de las debilidades
+    id_debilidades: list[int] = []
+    # Abro el archivo de eficacia de tipos
+    with open(tipos_eficacia_ruta, encoding="utf-8") as f:
         todas_las_eficacias = csv.DictReader(f, delimiter=",")
         for eficacia in todas_las_eficacias:
             if (
@@ -317,29 +312,26 @@ def cargar_tipos_y_debilidades(
     tipo_nombres_ruta: str,
     tipos_eficacia_ruta: str,
 ) -> list[TipoPokemon]:
-    lista_id_tipos = cargar_tipos_por_id_Pokemon(
-        pokemon_id, pokemon_tipos_ruta
-    )  # Lista de id de los tipos del pokemon
-    tipos_pokemon: list[TipoPokemon] = (
-        []
-    )  # Lista vacia para guardar los tipos del pokemon
+    # Lista de id de los tipos del pokemon
+    lista_id_tipos = cargar_tipos_por_id_Pokemon(pokemon_id, pokemon_tipos_ruta)
+    # Lista vacia para guardar los tipos del pokemon
+    tipos_pokemon: list[TipoPokemon] = []
     for tipo in lista_id_tipos:
         lista_tipos_nombre = nombre_por_id(tipo, tipo_nombres_ruta)  # Nombre del tipo
-        lista_debilidades_id = debilidades_por_id(
-            tipo, tipos_eficacia_ruta
-        )  # Lista de id de las debilidades del tipo
-        debilidades: list[Tipo] = (
-            []
-        )  # Lista vacia para guardar las debilidades del tipo
+        # Lista de id de las debilidades del tipo
+        lista_debilidades_id = debilidades_por_id(tipo, tipos_eficacia_ruta)
+        # Lista vacia para guardar las debilidades del tipo
+        debilidades: list[Tipo] = []
         for debilidad_id in lista_debilidades_id:
+            # Nombre de la debilidad
             nombre_debilidad = nombre_por_id(debilidad_id, tipo_nombres_ruta)
             nueva_debilidad: Tipo = Tipo(
                 id=int(debilidad_id), nombre=str(nombre_debilidad)
-            )  # Creo el objeto Tipo
+            )
             debilidades.append(nueva_debilidad)
         tipo_pokemon: TipoPokemon = TipoPokemon(
             id=int(tipo), nombre=str(lista_tipos_nombre), debilidad=debilidades
-        )  # Creo el objeto TipoPokemon
+        )
         tipos_pokemon.append(tipo_pokemon)
     return tipos_pokemon
 
@@ -354,8 +346,9 @@ def cargar_movimientos(
     pokemon_ruta: str,
     pokemon_movimientos_ruta: str,
 ):
-    movimientos: list[Movimiento] = []  # Creo la lista vacia de tipo Movimiento
-    # Cargar movimientos reducidos para reusarlos y no volver a recorrer los archivos
+    # Creo la lista vacia de tipo Movimiento
+    movimientos: list[Movimiento] = []
+    # Cargo los movimientos reducidos para reusarlos y no volver a recorrer los archivos
     movimientos_reducidos = lista_movimientos_reducido(
         move_damage_class_prose_ruta,
         move_effect_prose_ruta,
@@ -363,18 +356,13 @@ def cargar_movimientos(
         movimientos_nombres_ruta,
         tipos_nombres_ruta,
     )
-
-    pokemons_movimiento = lista_pokemons_movimientos(
-        pokemon_ruta
-    )  # Lista de pokemons para los movimientos_huevo/nivel/maquina
-    with open(
-        pokemon_movimientos_ruta, encoding="utf-8"
-    ) as f:  # Abro el archivo de pokemon_moves
+    # Lista de pokemons para los movimientos_huevo/nivel/maquina
+    pokemons_movimiento = lista_pokemons_movimientos(pokemon_ruta)
+    # Abro el archivo de pokemon_moves
+    with open(pokemon_movimientos_ruta, encoding="utf-8") as f:
         pokemon_movimientos_csv = csv.DictReader(f, delimiter=",")
-
-        movimiento_indice = (
-            {}
-        )  # Creo un índice para acceder rápidamente a los pokemons por move_id
+        # Creo un índice para acceder rápidamente a los pokemons por move_id
+        movimiento_indice = {}
         for movimiento in pokemon_movimientos_csv:
             movimiento_id = int(movimiento["move_id"])
             pokemon_id = int(movimiento["pokemon_id"])
@@ -400,30 +388,30 @@ def cargar_movimientos(
             nivel_ids = set()
             # Buscamos los pokemons del movimiento en el índice
             if movimiento.id in movimiento_indice:
-                for dict in movimiento_indice[movimiento.id]:
-                    pokemon_id = dict["pokemon_id"]
-                    pokemon_movimiento_metodo = dict["pokemon_move_method_id"]
+                for indice in movimiento_indice[movimiento.id]:
+                    pokemon_id = indice["pokemon_id"]
+                    pokemon_movimiento_metodo = indice["pokemon_move_method_id"]
                     for pokemon in pokemons_movimiento:
                         if pokemon.id == pokemon_id:
+                            # Segunda condicion en los if para que no se repitan en la lista
                             if (
                                 pokemon_movimiento_metodo == 2
                                 and pokemon.id not in huevo_ids
-                            ):  # Segunda condicion para que no se repitan en la lista
+                            ):
                                 lista_huevo.append(pokemon)
                                 huevo_ids.add(pokemon.id)
                             if (
                                 pokemon_movimiento_metodo == 4
                                 and pokemon.id not in maquina_ids
-                            ):  # Segunda condicion para que no se repitan en la lista
+                            ):
                                 lista_maquina.append(pokemon)
                                 maquina_ids.add(pokemon.id)
                             if (
                                 pokemon_movimiento_metodo == 1
                                 and pokemon.id not in nivel_ids
-                            ):  # Segunda condicion para que no se repitan en la lista
+                            ):
                                 lista_nivel.append(pokemon)
                                 nivel_ids.add(pokemon.id)
-
             movimientos.append(
                 Movimiento(
                     id=movimiento.id,
@@ -438,21 +426,23 @@ def cargar_movimientos(
                     pokemon_por_maquina=lista_maquina,
                     pokemon_por_nivel=lista_nivel,
                 )
-            )  # Creo el objeto Movimiento y lo appendeo a la lista
+            )
+        # Ordenamos la lista por id y la cargamos en la base de datos de movimientos
         get_database_movimientos().cargar_movimientos(
             sorted(movimientos, key=lambda x: x.id)
-        )  # Ordenamos la lista por id y la cargamos en la base de datos de movimientos
+        )
+        # Ordenamos la lista por id y la cargamos en la base de datos de equipos
         get_database_equipos().cargar_movimientos(
             sorted(movimientos, key=lambda x: x.id)
-        )  # Ordenamos la lista por id y la cargamos en la base de datos de equipos
+        )
 
 
 # Funcion que carga los nombres de los movimientos en español
-def nombre_movimiento(movimientos_nombres_ruta: str) -> list:
-    movimientos = []  # Lista vacia para guardar los nombres de los movimientos
-    with open(
-        movimientos_nombres_ruta, encoding="utf-8"
-    ) as f:  # Abro el archivo de nombres de movimientos
+def nombre_movimiento(movimientos_nombres_ruta: str) -> list[dict]:
+    # Lista vacia para guardar los nombres de los movimientos
+    movimientos = []
+    # Abro el archivo de nombres de movimientos
+    with open(movimientos_nombres_ruta, encoding="utf-8") as f:
         movimientos_nombres_csv = csv.DictReader(f, delimiter=",")
 
         for movimiento in movimientos_nombres_csv:
@@ -463,14 +453,13 @@ def nombre_movimiento(movimientos_nombres_ruta: str) -> list:
                     {"move_id": movimiento_id, "move_name": movimiento_nombre}
                 )
 
-        return movimientos
+    return movimientos
 
 
 # Funcion que carga los pokemons para los movimientos/huevo/nivel/maquina
 def lista_pokemons_movimientos(pokemon_ruta: str) -> list[PokemonMovimiento]:
-    pokemons_movimiento: list[PokemonMovimiento] = (
-        []
-    )  # Creo la lista vacia de tipo PokemonMovimiento
+    # Creo la lista vacia de tipo PokemonMovimiento
+    pokemons_movimiento: list[PokemonMovimiento] = []
     with open(pokemon_ruta, encoding="utf-8") as f:  # Abro el archivo de pokemons
         pokemons_csv = csv.DictReader(f, delimiter=",")
         # Recorro el archivo y cargo los pokemons en la lista
@@ -480,7 +469,6 @@ def lista_pokemons_movimientos(pokemon_ruta: str) -> list[PokemonMovimiento]:
             pokemon_nombre = pokemon["identifier"]
             pokemon_altura = int(pokemon["height"]) / 10
             pokemon_peso = int(pokemon["weight"]) / 10
-
             pokemons_movimiento.append(
                 PokemonMovimiento(
                     id=pokemon_id,
@@ -489,7 +477,7 @@ def lista_pokemons_movimientos(pokemon_ruta: str) -> list[PokemonMovimiento]:
                     altura=pokemon_altura,
                     peso=pokemon_peso,
                 )
-            )  # Creo el objeto PokemonMovimiento y lo appendeo a la lista
+            )
         return pokemons_movimiento
 
 
@@ -501,17 +489,13 @@ def lista_movimientos_reducido(
     movimientos_nombres_ruta: str,
     tipos_nombres_ruta: str,
 ) -> list[MovimientoReducido]:
-    movimientos: list[MovimientoReducido] = (
-        []
-    )  # Creo la lista vacia de tipo MovimientoReducido
-    with open(
-        movimientos_ruta, encoding="utf-8"
-    ) as f1:  # Abro el archivo de movimientos
+    # Creo la lista vacia de tipo MovimientoReducido
+    movimientos: list[MovimientoReducido] = []
+    # Abro el archivo de movimientos
+    with open(movimientos_ruta, encoding="utf-8") as f1:
         movimientos_csv = csv.DictReader(f1, delimiter=",")
-
-        movimientos_nombres = nombre_movimiento(
-            movimientos_nombres_ruta
-        )  # Lista de nombres de movimientos en español
+        # Lista de nombres de movimientos en español
+        movimientos_nombres = nombre_movimiento(movimientos_nombres_ruta)
         tipos = cargar_tipos(tipos_nombres_ruta)  # Lista de tipos
         # Recorro el archivo y cargo los movimientos en la lista
         for movimiento in movimientos_csv:
@@ -540,34 +524,23 @@ def lista_movimientos_reducido(
                 movimiento_pp = int(movimiento["pp"])
 
             efecto_id = movimiento["effect_id"]
-
-            with open(
-                move_damage_class_prose_ruta, encoding="utf-8"
-            ) as f1:  # Abro el archivo de categorias de movimientos
+            # Abro el archivo de categorias de movimientos
+            with open(move_damage_class_prose_ruta, encoding="utf-8") as f1:
                 move_damage_class_prose_csv = csv.DictReader(f1, delimiter=",")
-                for (
-                    damage_class
-                ) in (
-                    move_damage_class_prose_csv
-                ):  # Recorro el archivo buscando la categoria del movimiento
+                # Recorro el archivo buscando la categoria del movimiento
+                for damage_class in move_damage_class_prose_csv:
                     if (
                         damage_class["local_language_id"] == str(LENGUAJE_ID)
                         and damage_class["move_damage_class_id"] == damage_class_id
                     ):
                         movimiento_categoria = damage_class["name"]
-
-            with open(
-                move_effect_prose_ruta, encoding="utf-8"
-            ) as f2:  # Abro el archivo de efectos de movimientos
+            # Abro el archivo de efectos de movimientos
+            with open(move_effect_prose_ruta, encoding="utf-8") as f2:
                 move_effect_prose_csv = csv.DictReader(f2, delimiter=",")
-                for (
-                    efecto
-                ) in (
-                    move_effect_prose_csv
-                ):  # Recorro el archivo buscando el efecto del movimiento
+                # Recorro el archivo buscando el efecto del movimiento
+                for efecto in move_effect_prose_csv:
                     if efecto["move_effect_id"] == efecto_id:
                         movimiento_efecto = efecto["short_effect"]
-
             movimientos.append(
                 MovimientoReducido(
                     id=movimiento_id,
@@ -579,23 +552,21 @@ def lista_movimientos_reducido(
                     usos=movimiento_pp,
                     efecto=movimiento_efecto,
                 )
-            )  # Creo el objeto MovimientoReducido y lo appendeo a la lista
+            )
     return movimientos
 
 
 # Funcion que carga los tipos
 def cargar_tipos(tipos_nombres_ruta: str) -> list[Tipo]:
-    tipos = []  # Lista vacia para guardar los tipos
-    with open(
-        tipos_nombres_ruta, encoding="utf-8"
-    ) as f:  # Abro el archivo de nombres de tipos
+    # Lista vacia para guardar los tipos
+    tipos = []
+    # Abro el archivo de nombres de tipos
+    with open(tipos_nombres_ruta, encoding="utf-8") as f:
         tipos_nombres_csv = csv.DictReader(f, delimiter=",")
 
         for tipo in tipos_nombres_csv:
             if tipo["local_language_id"] == str(LENGUAJE_ID):
                 tipo_id = int(tipo["type_id"])
                 tipo_nombre = tipo["name"]
-                tipos.append(
-                    Tipo(id=tipo_id, nombre=tipo_nombre)
-                )  # Creo el objeto Tipo y lo appendeo a la lista
+                tipos.append(Tipo(id=tipo_id, nombre=tipo_nombre))
         return tipos
