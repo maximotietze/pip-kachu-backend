@@ -130,10 +130,10 @@ def test_show_equipo(client):
 # Test para mostrar si no hay un equipo con esa id
 def test_show_equipo_inexistente(client):
     mock_db.mostrar_equipo.side_effect = HTTPException(
-        status_code=409, detail="El equipo con id 99 no existe"
+        status_code=404, detail="El equipo con id 99 no existe"
     )
     response = client.get("/api/equipos/99")
-    assert response.status_code == 409
+    assert response.status_code == 404
     assert response.json() == {"detail": "El equipo con id 99 no existe"}
 
 
@@ -184,12 +184,12 @@ def test_add_integrante(client):
 # Test para agregar un integrante con pokemon inexistente
 def test_add_integrante_pokemon_inexistente(client):
     mock_db.agregar_integrante.side_effect = HTTPException(
-        status_code=409, detail="El pokemon con id 999 no existe"
+        status_code=404, detail="El pokemon con id 999 no existe"
     )
     response = client.post(
         "/api/equipos/1/integrantes", json={"id_pokemon": 999, "apodo": "Ghost"}
     )
-    assert response.status_code == 409
+    assert response.status_code == 404
     assert response.json() == {"detail": "El pokemon con id 999 no existe"}
 
 
@@ -211,12 +211,12 @@ def test_add_movimiento_integrante(client):
 # Test para agregar un movimiento inválido
 def test_add_movimiento_invalido(client):
     mock_db.agregar_movimiento.side_effect = HTTPException(
-        status_code=409, detail="Movimiento invalido"
+        status_code=404, detail="Movimiento invalido"
     )
     response = client.post(
         "/api/equipos/1/integrantes/2/movimientos", json={"id_movimiento": 9999}
     )
-    assert response.status_code == 409
+    assert response.status_code == 404
     assert response.json() == {"detail": "Movimiento invalido"}
 
 

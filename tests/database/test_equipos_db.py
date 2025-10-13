@@ -163,7 +163,7 @@ class TestDBEquipos:
         db.crear_equipo(crear_equipo)
 
         with pytest.raises(
-            HTTPException, match="El equipo nombre='Equipo Duplicado' ya existe"
+            HTTPException, match=f"El equipo {crear_equipo.nombre} ya existe"
         ):
             db.crear_equipo(crear_equipo)
 
@@ -279,6 +279,7 @@ class TestDBEquipos:
     def test_agregar_movimiento_integrante(self, db):
         db.cargar_pokemons([nidorina])
         db.cargar_equipos([crear_equipo_con_integrante()])
+        db.cargar_movimientos([movimiento_arañazo])
 
         nuevo_movimiento = AgregarMovimiento(id_movimiento=10)
         movimiento_agregado = db.agregar_movimiento(1, 1, nuevo_movimiento)
@@ -294,7 +295,7 @@ class TestDBEquipos:
 
         with pytest.raises(
             HTTPException,
-            match="Movimiento invalido",
+            match="El movimiento con id",
         ):
             db.agregar_movimiento(1, 1, movimiento_invalido)
 
@@ -306,7 +307,7 @@ class TestDBEquipos:
         nueva_info = EditarIntegrante(apodo="Nuevo Apodo", movimientos=[10])
         integrante_editado = db.editar_integrante(1, 1, nueva_info)
 
-        assert integrante_editado.apodo == "Nina"
+        assert integrante_editado.apodo == "Nuevo Apodo"
         assert len(integrante_editado.movimientos) == 1
         assert integrante_editado.movimientos[0].id == 10
 
@@ -316,5 +317,5 @@ class TestDBEquipos:
 
         nueva_info = EditarIntegrante(apodo="Test", movimientos=[10, 11, 12, 13, 14])
 
-        with pytest.raises(HTTPException, match="Demasiados movimientos"):
+        with pytest.raises(HTTPException, match="Has alcanzado el maximo"):
             db.editar_integrante(1, 1, nueva_info)
