@@ -1,5 +1,6 @@
 import pytest
 
+from fastapi import HTTPException
 from database.equipo import DBEquipos
 
 from models.equipo import Equipo, EquipoCompleto, EquipoReducido, CrearEquipo
