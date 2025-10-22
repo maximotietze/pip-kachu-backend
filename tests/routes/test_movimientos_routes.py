@@ -1,19 +1,24 @@
-from unittest.mock import MagicMock
 import pytest
-from fastapi.testclient import TestClient
-from fastapi import HTTPException, status
+from unittest.mock import MagicMock
+
 from main import app
 
+from fastapi.testclient import TestClient
+from fastapi import HTTPException
+
 from dependencies.dependencies import get_database_movimientos
+
 from models.movimiento import Movimiento, MovimientoReducido, PokemonMovimiento
 from models.tipo import Tipo
 
 
+# Fixtures
 @pytest.fixture
 def client():
     return TestClient(app)
 
 
+# Mock de la base de datos
 mock_db = MagicMock()
 app.dependency_overrides[get_database_movimientos] = lambda: mock_db
 
@@ -95,6 +100,7 @@ puño_cometido = Movimiento(
 )
 
 
+# Test que lista movimientos
 def test_list_movimientos(client):
     mock_db.lista_movimientos_reducido.return_value = [
         perforador_reducido,
@@ -108,6 +114,7 @@ def test_list_movimientos(client):
     assert content[1]["nombre"] == "Puño Cometido"
 
 
+# Test que muestra un movimiento por id
 def test_show_movimiento(client):
     mock_db.buscar_movimiento.return_value = perforador
     response = client.get("/api/movimientos/32")
@@ -118,3 +125,15 @@ def test_show_movimiento(client):
     assert content["pokemon_por_huevo"][0]["nombre"] == "nidoran-m"
     assert content["pokemon_por_nivel"][0]["nombre"] == "nidorino"
     assert content["pokemon_por_maquina"][0]["nombre"] == "nidorina"
+
+
+# Test que muestra si el movimiento por id no existe
+def test_show_movimiento_error(client):
+    mock_db.buscar_movimiento.side_effect = HTTPException(
+        status_code=404, detail="Movimiento no encontrado"
+    )
+
+    response = client.get("/api/movimientos/999")
+    assert response.status_code == 404
+    content = response.json()
+    assert content["detail"] == "Movimiento no encontrado"

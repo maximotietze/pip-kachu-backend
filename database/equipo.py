@@ -70,7 +70,7 @@ class DBEquipos:
                 )
         # Si no se encuentra el equipo, lanzo una excepcion
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
+            status_code=status.HTTP_404_NOT_FOUND,
             detail=f"El equipo con id {id_equipo} no existe",
         )
 
@@ -100,7 +100,7 @@ class DBEquipos:
             if equipo.nombre == nombre_equipo.nombre:
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
-                    detail=f"El equipo {nombre_equipo} ya existe",
+                    detail=f"El equipo {nombre_equipo.nombre} ya existe",
                 )
         id_equipo = max((equipo.id for equipo in self.equipos), default=0) + 1
         nuevo_equipo = Equipo(id=id_equipo, nombre=nombre_equipo.nombre, integrantes=[])
@@ -111,13 +111,20 @@ class DBEquipos:
     def actualizar_equipo(self, id_equipo: int, nombre_equipo: CrearEquipo) -> Equipo:
         # Recorro todos los equipos y busco el equipo con el id
         for equipo in self.equipos:
+            # Si el nombre del equipo a agregar ya existe, lanzo una excepcion
+            if equipo.nombre == nombre_equipo.nombre:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=f"El equipo {nombre_equipo.nombre} ya existe",
+                )
+        for equipo in self.equipos:
             # Si el id del equipo coincide con el id del equipo buscado, actualizo su nombre
             if equipo.id == id_equipo:
                 equipo.nombre = nombre_equipo.nombre
                 return equipo
         # Si no se encuentra el equipo, lanzo una excepcion
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
+            status_code=status.HTTP_404_NOT_FOUND,
             detail=f"El equipo con id {id_equipo} no existe",
         )
 
@@ -131,7 +138,7 @@ class DBEquipos:
                 return equipo_eliminado
         # Si no se encuentra el equipo, lanzo una excepcion
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
+            status_code=status.HTTP_404_NOT_FOUND,
             detail=f"El equipo con id {id_equipo} no existe",
         )
 
@@ -182,12 +189,12 @@ class DBEquipos:
                         return integrante_nuevo
                 # Si el pokemon no existe, lanzo una excepcion
                 raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
+                    status_code=status.HTTP_400_BAD_REQUEST,
                     detail=f"El pokemon con id {nuevo_integrante.id_pokemon} no existe",
                 )
         # Si no se encuentra el equipo, lanzo una excepcion
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
+            status_code=status.HTTP_404_NOT_FOUND,
             detail=f"El equipo con id {id_equipo} no existe",
         )
 
@@ -198,6 +205,14 @@ class DBEquipos:
         id_integrante: int,
         movimiento_a_agregar: AgregarMovimiento,
     ) -> MovimientoReducido:
+        # Verifico si el movimiento a agregar existe
+        if movimiento_a_agregar.id_movimiento not in [
+            movimiento.id for movimiento in self.movimientos
+        ]:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"El movimiento con id {movimiento_a_agregar.id_movimiento} no existe",
+            )
         # Recorro todos los equipos y busco el equipo con el id
         for equipo in self.equipos:
             # Si el id del equipo coincide con el id del equipo buscado
@@ -210,7 +225,7 @@ class DBEquipos:
                         if len(integrante.movimientos) == 4:
                             raise HTTPException(
                                 status_code=status.HTTP_409_CONFLICT,
-                                detail=f"No se pueden agregar movimientos. Maximo alcanzado",
+                                detail=f"No puedes agregar el movimiento con id {movimiento_a_agregar.id_movimiento} porque has alcanzado el maximo de movimientos por integrante, que es 4.",
                             )
                         # Recorro todos los movimientos y busco el movimiento con el id del movimiento a agregar
                         for pokemon in self.pokemons:
@@ -241,7 +256,7 @@ class DBEquipos:
                         # Si el movimiento no lo aprende, lanzo una excepcion
                         raise HTTPException(
                             status_code=status.HTTP_409_CONFLICT,
-                            detail=f"Movimiento invalido",
+                            detail=f"El pokemon {integrante.pokemon.nombre} no aprende el movimiento con id {movimiento_a_agregar.id_movimiento}",
                         )
                 # Si no se encuentra el integrante, lanzo una excepcion
                 raise HTTPException(
@@ -267,11 +282,13 @@ class DBEquipos:
                     # Si el id del integrante coincide con el id del integrante buscado
                     if integrante.id == id_integrante:
                         lista_movimientos = integrante_info.movimientos
+                        # Si se pasa un nuevo apodo, lo actualizo
+                        integrante.apodo = integrante_info.apodo
                         # Si la lista de movimientos a agregar tiene mas de 4 elementos
                         if len(lista_movimientos) > 4:
                             raise HTTPException(
                                 status_code=status.HTTP_409_CONFLICT,
-                                detail=f"Demasiados movimientos. El maximo de movimientos por integrante es 4.",
+                                detail=f"Has alcanzado el maximo de movimientos por integrante, que es 4.",
                             )
                         # Lista vacia de movimientos nuevos
                         movimientos_nuevos = []
@@ -292,8 +309,8 @@ class DBEquipos:
                         # Si la cantidad de movimientos nuevos es diferente a la cantidad de movimientos del integrante, lanzo una excepcion
                         if len(movimientos_nuevos) != len(integrante_info.movimientos):
                             raise HTTPException(
-                                status_code=status.HTTP_404_NOT_FOUND,
-                                detail=f" movimientos  invalidos para el Pokémon asociado al integrante. ",
+                                status_code=status.HTTP_409_CONFLICT,
+                                detail=f"Los movimientos que se intentaron agregar no son validos.",
                             )
                         # me fijo que no haya movimientos repetidos
                         return integrante

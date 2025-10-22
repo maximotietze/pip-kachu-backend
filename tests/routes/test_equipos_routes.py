@@ -1,31 +1,34 @@
-from unittest.mock import MagicMock
 import pytest
-from fastapi.testclient import TestClient
-from main import app
+from unittest.mock import MagicMock
 
 from dependencies.dependencies import get_database_equipos
-from models.equipo import Equipo, EquipoReducido, EquipoCompleto, CrearEquipo
+
+from models.equipo import Equipo, EquipoReducido, EquipoCompleto
 from models.integrante import (
     Integrante,
     IntegranteReducido,
-    AgregarIntegrante,
-    EditarIntegrante,
 )
 from models.movimiento import MovimientoReducido
 from models.tipo import Tipo
 from models.pokemon import PokemonReducido, PokemonIntegrante
 from models.estadisticas import Estadistica
 
+from fastapi import HTTPException
+from fastapi.testclient import TestClient
+from main import app
 
+
+# Fixtures
 @pytest.fixture
 def client():
     return TestClient(app)
 
 
+# Mock de la base de datos
 mock_db = MagicMock()
 app.dependency_overrides[get_database_equipos] = lambda: mock_db
 
-
+# Datos de prueba
 tipo_siniestro = Tipo(id=17, nombre="Siniestro")
 
 estadisticas_ekans = Estadistica(
@@ -85,6 +88,7 @@ equipo_reducido1 = EquipoReducido(id=1, nombre="Equipo Rocket", cantidad_integra
 equipo_reducido2 = EquipoReducido(id=2, nombre="pip-kachu", cantidad_integrantes=0)
 
 
+# Test para listar los equipos
 def test_list_equipos(client):
     mock_db.lista_equipos.return_value = [equipo_reducido1, equipo_reducido2]
     response = client.get("/api/equipos")
@@ -95,6 +99,7 @@ def test_list_equipos(client):
     assert content[1]["nombre"] == "pip-kachu"
 
 
+# Test para mostrar un equipo por id
 def test_show_equipo(client):
     mock_db.mostrar_equipo.return_value = equipo_completo1
     response = client.get("/api/equipos/1")
@@ -122,15 +127,27 @@ def test_show_equipo(client):
     assert estadisticas["velocidad"] == 55
 
 
+# Test para mostrar si no hay un equipo con esa id
+def test_show_equipo_inexistente(client):
+    mock_db.mostrar_equipo.side_effect = HTTPException(
+        status_code=404, detail="El equipo con id 99 no existe"
+    )
+    response = client.get("/api/equipos/99")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "El equipo con id 99 no existe"}
+
+
+# Test para crear un nuevo equipo
 def test_create_equipo(client):
-    mock_db.crear_equipo.return_value = Equipo(id=3, nombre="EsterEgg", integrantes=[])
-    response = client.post("/api/equipos", json={"nombre": "EsterEgg"})
+    mock_db.crear_equipo.return_value = Equipo(id=3, nombre="EasterEgg", integrantes=[])
+    response = client.post("/api/equipos", json={"nombre": "EasterEgg"})
     assert response.status_code == 201
     content = response.json()
     assert content["id"] == 3
-    assert content["nombre"] == "EsterEgg"
+    assert content["nombre"] == "EasterEgg"
 
 
+# Test para actualizar el nombre de un equipo
 def test_update_equipo(client):
     updated_equipo = Equipo(id=1, nombre="MirkoMon", integrantes=[viborita_reducido])
     mock_db.actualizar_equipo.return_value = updated_equipo
@@ -140,6 +157,7 @@ def test_update_equipo(client):
     assert content["nombre"] == "MirkoMon"
 
 
+# Test para eliminar un equipo
 def test_delete_equipo(client):
     mock_db.eliminar_equipo.return_value = equipo_completo1
     response = client.delete("/api/equipos/1")
@@ -149,6 +167,7 @@ def test_delete_equipo(client):
     assert content["nombre"] == "Equipo Rocket"
 
 
+# Test para agregar un integrante a un equipo
 def test_add_integrante(client):
     new_integrante = IntegranteReducido(
         id=3, apodo="Champion", pokemon=ekans_reducido, movimientos=[]
@@ -162,6 +181,19 @@ def test_add_integrante(client):
     assert content["apodo"] == "Champion"
 
 
+# Test para agregar un integrante con pokemon inexistente
+def test_add_integrante_pokemon_inexistente(client):
+    mock_db.agregar_integrante.side_effect = HTTPException(
+        status_code=404, detail="El pokemon con id 999 no existe"
+    )
+    response = client.post(
+        "/api/equipos/1/integrantes", json={"id_pokemon": 999, "apodo": "Ghost"}
+    )
+    assert response.status_code == 404
+    assert response.json() == {"detail": "El pokemon con id 999 no existe"}
+
+
+# Test para agregar un movimiento a un integrante de un equipo
 def test_add_movimiento_integrante(client):
     mock_db.agregar_movimiento.return_value = persecucion
     response = client.post(
@@ -176,6 +208,19 @@ def test_add_movimiento_integrante(client):
     )
 
 
+# Test para agregar un movimiento inválido
+def test_add_movimiento_invalido(client):
+    mock_db.agregar_movimiento.side_effect = HTTPException(
+        status_code=404, detail="Movimiento invalido"
+    )
+    response = client.post(
+        "/api/equipos/1/integrantes/2/movimientos", json={"id_movimiento": 9999}
+    )
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Movimiento invalido"}
+
+
+# Test para editar un integrante de un equipo
 def test_edit_integrante(client):
     editar = IntegranteReducido(
         id=2, apodo="Campeón", pokemon=ekans_reducido, movimientos=[persecucion]
@@ -190,6 +235,7 @@ def test_edit_integrante(client):
     assert content["movimientos"][0]["nombre"] == "Persecución"
 
 
+# Test para eliminar un integrante de un equipo
 def test_delete_integrante(client):
     mock_db.eliminar_integrante.return_value = viborita_reducido
     response = client.delete("/api/equipos/1/integrantes/2")

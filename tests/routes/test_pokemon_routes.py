@@ -1,9 +1,12 @@
-from unittest.mock import MagicMock
 import pytest
+from unittest.mock import MagicMock
 from fastapi.testclient import TestClient
+from fastapi import HTTPException
+
 from main import app
 
 from dependencies.dependencies import get_database_pokemons
+
 from models.pokemon import Pokemon, PokemonReducido
 from models.tipo import Tipo, TipoPokemon
 from models.movimiento import MovimientoReducido
@@ -11,15 +14,17 @@ from models.estadisticas import Estadistica
 from models.pokemon import PokemonEvolucion
 
 
+# Fixtures
 @pytest.fixture
 def client():
     return TestClient(app)
 
 
+# Mock de la base de datos
 mock_db = MagicMock()
 app.dependency_overrides[get_database_pokemons] = lambda: mock_db
 
-
+# Datos de prueba
 debilidades_veneno = [Tipo(id=5, nombre="Tierra"), Tipo(id=14, nombre="Psíquico")]
 
 tipo_veneno = TipoPokemon(id=4, nombre="Veneno", debilidad=debilidades_veneno)
@@ -83,6 +88,7 @@ nidorina_reducido = PokemonReducido(
 )
 
 
+# Test que lista pokemons
 def test_list_pokemon(client):
     mock_db.lista_pokemon_reducido.return_value = [nidorina_reducido]
     response = client.get("/api/pokemon/")
@@ -93,6 +99,7 @@ def test_list_pokemon(client):
     assert content[0]["nombre"] == "nidorina"
 
 
+# Test que obtiene un pokemon por id
 def test_obtener_pokemon_por_id(client):
     mock_db.buscar_pokemon.return_value = nidorina
     response = client.get("/api/pokemon/30")
@@ -102,6 +109,19 @@ def test_obtener_pokemon_por_id(client):
     assert content["nombre"] == "nidorina"
 
 
+# Test para cuando un pokemon no existe
+def test_obtener_pokemon_por_id_error(client):
+    mock_db.buscar_pokemon.side_effect = HTTPException(
+        status_code=404, detail="Pokémon no encontrado"
+    )
+
+    response = client.get("/api/pokemon/999")
+    assert response.status_code == 404
+    content = response.json()
+    assert content["detail"] == "Pokémon no encontrado"
+
+
+# Tests para filtrar pokemons por tipo
 def test_filtrar_pokemon_por_tipo(client):
     mock_db.filtrar_pokemons.return_value = [nidorina_reducido]
     response = client.get("/api/pokemon?tipo=4")
@@ -111,6 +131,7 @@ def test_filtrar_pokemon_por_tipo(client):
     assert content[0]["id"] == 30
 
 
+# Test para filtrar pokemons por nombre parcial
 def test_filtrar_pokemon_por_nombre(client):
     mock_db.filtrar_pokemons.return_value = [nidorina_reducido]
     response = client.get("/api/pokemon?nombre_parcial=nido")
@@ -120,6 +141,7 @@ def test_filtrar_pokemon_por_nombre(client):
     assert content[0]["nombre"] == "nidorina"
 
 
+# Test para filtrar pokemons por tipo y nombre parcial
 def test_filtrar_pokemon_por_tipo_y_nombre(client):
     mock_db.filtrar_pokemons.return_value = [nidorina_reducido]
     response = client.get("/api/pokemon?tipo=4&nombre_parcial=nido")
@@ -127,3 +149,15 @@ def test_filtrar_pokemon_por_tipo_y_nombre(client):
     content = response.json()
     assert len(content) == 1
     assert content[0]["id"] == 30
+
+
+# Test de filtrar pokemons cuando no hay coincidencias
+def test_filtrar_pokemon_error(client):
+    mock_db.filtrar_pokemons.side_effect = HTTPException(
+        status_code=404, detail="No se encontraron Pokémon"
+    )
+
+    response = client.get("/api/pokemon?tipo=999")
+    assert response.status_code == 404
+    content = response.json()
+    assert content["detail"] == "No se encontraron Pokémon"
