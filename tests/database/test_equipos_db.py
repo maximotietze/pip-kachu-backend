@@ -13,7 +13,7 @@ from models.integrante import (
 from models.pokemon import Pokemon, PokemonReducido, PokemonIntegrante
 from models.estadisticas import Estadistica
 from models.tipo import Tipo, TipoPokemon
-from models.movimiento import MovimientoReducido, AgregarMovimiento
+from models.movimiento import Movimiento, MovimientoReducido, AgregarMovimiento
 
 
 @pytest.fixture
@@ -32,6 +32,23 @@ def movimiento_arañazo():
         precision=100,
         usos=35,
         efecto="Inflicts regular damage with no additional effect.",
+    )
+
+
+@pytest.fixture
+def movimiento_arañazo_completo():
+    return Movimiento(
+        id=10,
+        nombre="Arañazo",
+        tipo=Tipo(id=1, nombre="Normal"),
+        categoria="físico",
+        potencia=40,
+        precision=100,
+        usos=35,
+        efecto="Inflicts regular damage with no additional effect.",
+        pokemon_por_huevo=[],
+        pokemon_por_nivel=[],
+        pokemon_por_maquina=[],
     )
 
 
@@ -274,9 +291,12 @@ class TestDBEquipos:
         with pytest.raises(HTTPException, match="El pokemon con id 9999 no existe"):
             db.agregar_integrante(1, nuevo_integrante)
 
-    def test_agregar_movimiento_integrante(self, db, nidorina, equipo_con_integrante):
+    def test_agregar_movimiento_integrante(
+        self, db, nidorina, equipo_con_integrante, movimiento_arañazo_completo
+    ):
         db.cargar_pokemons([nidorina])
         db.cargar_equipos([equipo_con_integrante])
+        db.cargar_movimientos([movimiento_arañazo_completo])
 
         nuevo_movimiento = AgregarMovimiento(id_movimiento=10)
         movimiento_agregado = db.agregar_movimiento(1, 1, nuevo_movimiento)
