@@ -105,7 +105,7 @@ class DBEquipos:
         id_equipo = max((equipo.id for equipo in self.equipos), default=0) + 1
         nuevo_equipo = Equipo(id=id_equipo, nombre=nombre_equipo.nombre, integrantes=[])
         self.equipos.append(nuevo_equipo)
-        return Equipo(id=id_equipo, nombre=nombre_equipo.nombre, integrantes=[])
+        return nuevo_equipo
 
     # Funcion que actualiza el nombre de un equipo
     def actualizar_equipo(self, id_equipo: int, nombre_equipo: CrearEquipo) -> Equipo:
