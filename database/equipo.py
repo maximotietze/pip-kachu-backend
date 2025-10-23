@@ -216,6 +216,7 @@ class DBEquipos:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"El movimiento con id {movimiento_a_agregar.id_movimiento} no existe",
             )
+
         # Recorro todos los equipos y busco el equipo con el id
         for equipo in self.equipos:
             # Si el id del equipo coincide con el id del equipo buscado
@@ -230,6 +231,12 @@ class DBEquipos:
                                 status_code=status.HTTP_409_CONFLICT,
                                 detail=f"No puedes agregar el movimiento con id {movimiento_a_agregar.id_movimiento} porque has alcanzado el maximo de movimientos por integrante, que es 4.",
                             )
+                        for movimiento in integrante.movimientos:
+                            if movimiento.id == movimiento_a_agregar.id_movimiento:
+                                raise HTTPException(
+                                    status_code=status.HTTP_409_CONFLICT,
+                                    detail=f"El integrante ya tiene el movimiento con id {movimiento_a_agregar.id_movimiento}",
+                                )
                         # Recorro todos los movimientos y busco el movimiento con el id del movimiento a agregar
                         for pokemon in self.pokemons:
                             # Si el pokemon del integrante coincide con el pokemon del movimiento a agregar
