@@ -1,0 +1,25 @@
+from models.pokemon import Pokemon, PokemonReducido
+from models.error import Error
+
+from fastapi import APIRouter, status
+
+from dependencies.dependencies import DBPokemonsDep
+
+router = APIRouter()
+
+
+# Router para mostrar un pokemon por id
+@router.get("/{id}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
+def mostrar_pokemon(db: DBPokemonsDep, id: int) -> Pokemon:
+    return db.buscar_pokemon(id)
+
+
+# Router para listar todos los pokemons o filtrar por tipo y/o nombre parcial
+@router.get("")
+def filtrar_pokemon(
+    db: DBPokemonsDep, tipo: int | None = None, nombre_parcial: str | None = None
+) -> list[PokemonReducido]:
+    if tipo is None and nombre_parcial is None:
+        return db.lista_pokemon_reducido()
+    else:
+        return db.filtrar_pokemons(tipo=tipo, nombre_parcial=nombre_parcial)
