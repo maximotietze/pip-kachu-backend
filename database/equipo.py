@@ -156,26 +156,20 @@ class DBEquipos:
                         status_code=status.HTTP_409_CONFLICT,
                         detail=f"El Equipo con id {id_equipo} ya tiene 6 integrantes",
                     )
-                # Lista vacia de pokemons en su version reducida
-                pokemons_reducidos = []
-                # Recorro todos los pokemons y los agrego a la lista de pokemons reducidos
-                for pokemon in self.pokemons:
-                    # Creo un pokemon reducido con su id, nombre, imagen y tipos
-                    tipos = []
-                    for tipo_pokemon in pokemon.tipos:
-                        tipo = Tipo(id=tipo_pokemon.id, nombre=tipo_pokemon.nombre)
-                        tipos.append(tipo)
-
-                    pokemon_reducido = PokemonReducido(
-                        id=pokemon.id,
-                        nombre=pokemon.nombre,
-                        imagen=pokemon.imagen,
-                        tipos=tipos,
-                    )
-                    pokemons_reducidos.append(pokemon_reducido)
                 # Recorro todos los pokemons reducidos y busco el pokemon con el id del pokemon del nuevo integrante
-                for pokemon_reducido in pokemons_reducidos:
-                    if pokemon_reducido.id == nuevo_integrante.id_pokemon:
+                for pokemon in self.pokemons:
+                    if pokemon.id == nuevo_integrante.id_pokemon:
+                        tipos = []
+                        for tipo_pokemon in pokemon.tipos:
+                            tipo = Tipo(id=tipo_pokemon.id, nombre=tipo_pokemon.nombre)
+                            tipos.append(tipo)
+
+                        pokemon_reducido = PokemonReducido(
+                            id=pokemon.id,
+                            nombre=pokemon.nombre,
+                            imagen=pokemon.imagen,
+                            tipos=tipos,
+                        )
                         # Si ya hay integrantes, se le suma 1 al id del integrante nuevo
                         if equipo.integrantes:
                             id_integrante = (equipo.integrantes[-1].id) + 1
