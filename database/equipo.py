@@ -112,7 +112,7 @@ class DBEquipos:
         # Recorro todos los equipos y busco el equipo con el id
         for equipo in self.equipos:
             # Si el nombre del equipo a agregar ya existe, lanzo una excepcion
-            if equipo.nombre == nombre_equipo.nombre:
+            if equipo.nombre == nombre_equipo.nombre and not equipo.id == id_equipo:
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
                     detail=f"El equipo {nombre_equipo.nombre} ya existe",
