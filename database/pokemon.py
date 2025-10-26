@@ -1,6 +1,6 @@
-from models.pokemon import Pokemon, PokemonReducido
+from models.pokemon import PokemonFalopa, PokemonReducido, Pokemon
 from models.tipo import Tipo
-
+from sqlmodel import Session, select
 from fastapi import HTTPException, status
 
 
@@ -46,6 +46,11 @@ class DBPokemons:
                 )
             )
         return pokemons_reducidos
+
+    def lista_pokemon_tabla(self, session: Session):
+        query = select(Pokemon)
+        pokemons = session.exec(query).all()
+        return pokemons
 
     # Funcion que filtra los pokemons por tipo y/o nombre parcial
     def filtrar_pokemons(
