@@ -1,0 +1,40 @@
+from sqlmodel import SQLModel, Field, Relationship
+
+
+class Pokemon(SQLModel, table=True):
+    pokemon_id: int = Field(primary_key=True)
+    pokemon_nombre: str
+    pokemon_imagen: str
+    pokemon_altura: float
+    pokemon_peso: float
+    tipos: list["PokemonTipo"] = Relationship(back_populates="pokemon")
+
+
+class Tipo(SQLModel, table=True):
+    tipo_id: int = Field(primary_key=True)
+    nombre: str
+
+    pokemones_tipo_1: list["PokemonTipo"] = Relationship(
+        back_populates="tipo_1",
+        sa_relationship_kwargs={"foreign_keys": "[PokemonTipo.tipo_id_1]"},
+    )
+    pokemones_tipo_2: list["PokemonTipo"] = Relationship(
+        back_populates="tipo_2",
+        sa_relationship_kwargs={"foreign_keys": "[PokemonTipo.tipo_id_2]"},
+    )
+
+
+class PokemonTipo(SQLModel, table=True):
+    pokemon_id: int = Field(primary_key=True, foreign_key="pokemon.pokemon_id")
+    tipo_id_1: int = Field(foreign_key="tipo.tipo_id")
+    tipo_id_2: int | None = Field(default=None, foreign_key="tipo.tipo_id")
+
+    pokemon: "Pokemon" = Relationship(back_populates="tipos")
+    tipo_1: "Tipo" = Relationship(
+        back_populates="pokemones_tipo_1",
+        sa_relationship_kwargs={"foreign_keys": "[PokemonTipo.tipo_id_1]"},
+    )
+    tipo_2: "Tipo" = Relationship(
+        back_populates="pokemones_tipo_2",
+        sa_relationship_kwargs={"foreign_keys": "[PokemonTipo.tipo_id_2]"},
+    )
