@@ -1,8 +1,8 @@
-"""Crear tabla Tipo
+"""Creacion tabla tipo
 
-Revision ID: 25ae4d43005a
-Revises: 8d6d451e23fa
-Create Date: 2025-10-27 15:15:07.076984
+Revision ID: 70b019b82166
+Revises: dffa7fd40dd9
+Create Date: 2025-10-27 19:04:22.044304
 
 """
 
@@ -13,8 +13,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = "25ae4d43005a"
-down_revision: Union[str, Sequence[str], None] = "8d6d451e23fa"
+revision: str = "70b019b82166"
+down_revision: Union[str, Sequence[str], None] = "dffa7fd40dd9"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

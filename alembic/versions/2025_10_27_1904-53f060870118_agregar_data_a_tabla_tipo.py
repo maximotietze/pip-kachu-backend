@@ -1,8 +1,8 @@
-"""Agregar data a la tabla Tipo
+"""Agregar data a tabla tipo
 
-Revision ID: 7e31aed64fd5
-Revises: 25ae4d43005a
-Create Date: 2025-10-27 15:16:03.926889
+Revision ID: 53f060870118
+Revises: 70b019b82166
+Create Date: 2025-10-27 19:04:38.937844
 
 """
 
@@ -11,11 +11,12 @@ from typing import Sequence, Union
 from alembic import op
 import sqlalchemy as sa
 import sqlmodel as sq
-import os, csv
+import os
+import csv
 
 # revision identifiers, used by Alembic.
-revision: str = "7e31aed64fd5"
-down_revision: Union[str, Sequence[str], None] = "25ae4d43005a"
+revision: str = "53f060870118"
+down_revision: Union[str, Sequence[str], None] = "70b019b82166"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -47,4 +48,3 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.execute("DELETE FROM tipo")
-    pass

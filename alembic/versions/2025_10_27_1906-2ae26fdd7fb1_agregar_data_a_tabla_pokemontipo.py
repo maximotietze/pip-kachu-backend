@@ -1,8 +1,8 @@
-"""Agregar data a pokemontipo
+"""Agregar data a tabla pokemontipo
 
-Revision ID: 174c30f10e7a
-Revises: 90627ec2bedd
-Create Date: 2025-10-27 15:21:15.674901
+Revision ID: 2ae26fdd7fb1
+Revises: cd05450456d6
+Create Date: 2025-10-27 19:06:18.214441
 
 """
 
@@ -15,8 +15,8 @@ import sqlmodel as sq
 
 
 # revision identifiers, used by Alembic.
-revision: str = "174c30f10e7a"
-down_revision: Union[str, Sequence[str], None] = "90627ec2bedd"
+revision: str = "2ae26fdd7fb1"
+down_revision: Union[str, Sequence[str], None] = "cd05450456d6"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

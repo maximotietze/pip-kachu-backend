@@ -1,8 +1,8 @@
-"""Crear tabla pokemons
+"""Creacion tabla pokemon
 
-Revision ID: ee49636515de
+Revision ID: 67f7b9a22ae7
 Revises:
-Create Date: 2025-10-27 15:13:44.038083
+Create Date: 2025-10-27 19:03:37.138614
 
 """
 
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = "ee49636515de"
+revision: str = "67f7b9a22ae7"
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
