@@ -1,5 +1,7 @@
 from models.pokemon import Pokemon, PokemonReducido
+from models.tablas import Pokemon as PokemonTabla, PokemonTipo as PokemonTipoTabla
 from models.tipo import Tipo
+from sqlmodel import Session, select
 
 from fastapi import HTTPException, status
 
@@ -20,6 +22,35 @@ class DBPokemons:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Pokemon no encontrado"
         )
+
+    def lista_pokemons_tabla(self, session: Session):
+        query = select(
+            PokemonTabla.pokemon_id,
+            PokemonTabla.pokemon_nombre,
+            PokemonTabla.pokemon_imagen,
+            PokemonTipoTabla.tipo_id_1,
+            PokemonTipoTabla.tipo_id_2,
+        ).join(PokemonTipoTabla, PokemonTipoTabla.pokemon_id == PokemonTabla.pokemon_id)
+        pokemons = session.exec(query).mappings().all()
+        lista_pokemons = []
+        for pokemon in pokemons:
+            if pokemon["tipo_id_2"] is None:
+                tipo = [Tipo(id=pokemon["tipo_id_1"], nombre="a")]
+            else:
+                tipo = [
+                    Tipo(id=pokemon["tipo_id_1"], nombre="a"),
+                    Tipo(id=pokemon["tipo_id_2"], nombre="a"),
+                ]
+            lista_pokemons.append(
+                PokemonReducido(
+                    id=pokemon["pokemon_id"],
+                    nombre=pokemon["pokemon_nombre"],
+                    imagen=pokemon["pokemon_imagen"],
+                    tipos=tipo,
+                )
+            )
+
+        return lista_pokemons
 
     # Funcion que lista todos los pokemons en su version reducida
     def lista_pokemon_reducido(self) -> list[PokemonReducido]:

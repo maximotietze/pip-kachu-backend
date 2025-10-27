@@ -4,6 +4,7 @@ from models.error import Error
 from fastapi import APIRouter, status
 
 from dependencies.dependencies import DBPokemonsDep
+from dependencies.sqlmodel import SessionDep
 
 router = APIRouter()
 
@@ -14,8 +15,13 @@ def mostrar_pokemon(db: DBPokemonsDep, id: int) -> Pokemon:
     return db.buscar_pokemon(id)
 
 
-# Router para listar todos los pokemons o filtrar por tipo y/o nombre parcial
 @router.get("")
+def listar_pokemons(db: DBPokemonsDep, session: SessionDep):
+    return db.lista_pokemons_tabla(session)
+
+
+# Router para listar todos los pokemons o filtrar por tipo y/o nombre parcial
+@router.get("dasdasdas")
 def filtrar_pokemon(
     db: DBPokemonsDep, tipo: int | None = None, nombre_parcial: str | None = None
 ) -> list[PokemonReducido]:
