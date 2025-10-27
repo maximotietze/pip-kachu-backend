@@ -1,7 +1,12 @@
 from models.pokemon import Pokemon, PokemonReducido
-from models.tablas import Pokemon as PokemonTabla, PokemonTipo as PokemonTipoTabla
+from models.tablas import (
+    Pokemon as PokemonTabla,
+    PokemonTipo as PokemonTipoTabla,
+    Tipo as TipoTabla,
+)
 from models.tipo import Tipo
 from sqlmodel import Session, select
+from sqlalchemy.orm import aliased
 
 from fastapi import HTTPException, status
 
@@ -24,22 +29,34 @@ class DBPokemons:
         )
 
     def lista_pokemons_tabla(self, session: Session):
-        query = select(
-            PokemonTabla.pokemon_id,
-            PokemonTabla.pokemon_nombre,
-            PokemonTabla.pokemon_imagen,
-            PokemonTipoTabla.tipo_id_1,
-            PokemonTipoTabla.tipo_id_2,
-        ).join(PokemonTipoTabla, PokemonTipoTabla.pokemon_id == PokemonTabla.pokemon_id)
+        t1 = aliased(TipoTabla)
+        t2 = aliased(TipoTabla)
+
+        query = (
+            select(
+                PokemonTabla.pokemon_id,
+                PokemonTabla.pokemon_nombre,
+                PokemonTabla.pokemon_imagen,
+                PokemonTipoTabla.tipo_id_1,
+                t1.nombre.label("tipo1_nombre"),
+                PokemonTipoTabla.tipo_id_2,
+                t2.nombre.label("tipo2_nombre"),
+            )
+            .join(
+                PokemonTipoTabla, PokemonTipoTabla.pokemon_id == PokemonTabla.pokemon_id
+            )
+            .join(t1, PokemonTipoTabla.tipo_id_1 == t1.tipo_id)
+            .outerjoin(t2, PokemonTipoTabla.tipo_id_2 == t2.tipo_id)
+        )
         pokemons = session.exec(query).mappings().all()
         lista_pokemons = []
         for pokemon in pokemons:
             if pokemon["tipo_id_2"] is None:
-                tipo = [Tipo(id=pokemon["tipo_id_1"], nombre="a")]
+                tipo = [Tipo(id=pokemon["tipo_id_1"], nombre=pokemon["tipo1_nombre"])]
             else:
                 tipo = [
-                    Tipo(id=pokemon["tipo_id_1"], nombre="a"),
-                    Tipo(id=pokemon["tipo_id_2"], nombre="a"),
+                    Tipo(id=pokemon["tipo_id_1"], nombre=pokemon["tipo1_nombre"]),
+                    Tipo(id=pokemon["tipo_id_2"], nombre=pokemon["tipo2_nombre"]),
                 ]
             lista_pokemons.append(
                 PokemonReducido(
