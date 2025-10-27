@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from routes import pokemon, movimientos, equipos
+from routes import pokemon, movimientos, equipos, tipos
 
 api_router = APIRouter(prefix="/api")
 
@@ -10,3 +10,4 @@ api_router.include_router(
     movimientos.router, prefix="/movimientos", tags=["movimientos"]
 )
 api_router.include_router(equipos.router, prefix="/equipos", tags=["equipos"])
+api_router.include_router(tipos.router, prefix="/tipos", tags=["tipos"])
