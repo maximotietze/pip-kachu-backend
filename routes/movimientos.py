@@ -15,5 +15,5 @@ def lista(db: DBMovimientosDep, session: SessionDep) -> list[MovimientoReducido]
 
 # Router para mostrar un movimiento por id
 @router.get("/{id}")
-def mostrar_movimiento(db: DBMovimientosDep, id: int) -> Movimiento:
-    return db.buscar_movimiento(id)
+def mostrar_movimiento(db: DBMovimientosDep, session: SessionDep, id: int):
+    return db.buscar_movimiento_tabla(session, id)
