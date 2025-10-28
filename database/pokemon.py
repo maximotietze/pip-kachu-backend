@@ -1,9 +1,11 @@
-from models.pokemon import Pokemon, PokemonReducido
+from models.pokemon import Pokemon, PokemonReducido, PokemonIntegrante
 from models.tablas import (
     Pokemon as PokemonTabla,
     PokemonTipo as PokemonTipoTabla,
     Tipo as TipoTabla,
+    Estadistica as EstadisticaTabla,
 )
+from models.estadisticas import Estadistica
 from models.tipo import Tipo
 from sqlmodel import Session, select
 from sqlalchemy.orm import aliased
@@ -31,7 +33,7 @@ class DBPokemons:
     def lista_pokemons_tabla(self, session: Session):
         t1 = aliased(TipoTabla)
         t2 = aliased(TipoTabla)
-
+        e = aliased(EstadisticaTabla)
         query = (
             select(
                 PokemonTabla.pokemon_id,
@@ -41,11 +43,18 @@ class DBPokemons:
                 t1.nombre.label("tipo1_nombre"),
                 PokemonTipoTabla.tipo_id_2,
                 t2.nombre.label("tipo2_nombre"),
+                e.ataque,
+                e.defensa,
+                e.ataque_especial,
+                e.defensa_especial,
+                e.puntos_de_golpe,
+                e.velocidad,
             )
             .join(
                 PokemonTipoTabla, PokemonTipoTabla.pokemon_id == PokemonTabla.pokemon_id
             )
             .join(t1, PokemonTipoTabla.tipo_id_1 == t1.tipo_id)
+            .join(e, e.pokemon_id == PokemonTabla.pokemon_id)
             .outerjoin(t2, PokemonTipoTabla.tipo_id_2 == t2.tipo_id)
         )
         pokemons = session.exec(query).mappings().all()
@@ -58,12 +67,21 @@ class DBPokemons:
                     Tipo(id=pokemon["tipo_id_1"], nombre=pokemon["tipo1_nombre"]),
                     Tipo(id=pokemon["tipo_id_2"], nombre=pokemon["tipo2_nombre"]),
                 ]
+            estadistica = Estadistica(
+                ataque=pokemon["ataque"],
+                defensa=pokemon["defensa"],
+                ataque_especial=pokemon["ataque_especial"],
+                defensa_especial=pokemon["defensa_especial"],
+                puntos_de_golpe=pokemon["puntos_de_golpe"],
+                velocidad=pokemon["velocidad"],
+            )
             lista_pokemons.append(
-                PokemonReducido(
+                PokemonIntegrante(
                     id=pokemon["pokemon_id"],
                     nombre=pokemon["pokemon_nombre"],
                     imagen=pokemon["pokemon_imagen"],
                     tipos=tipo,
+                    estadisticas=estadistica,
                 )
             )
 
