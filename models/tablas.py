@@ -22,6 +22,7 @@ class Tipo(SQLModel, table=True):
         back_populates="tipo_2",
         sa_relationship_kwargs={"foreign_keys": "[PokemonTipo.tipo_id_2]"},
     )
+    movimientos: list["Movimiento"] = Relationship(back_populates="tipo")
 
 
 class PokemonTipo(SQLModel, table=True):
@@ -38,3 +39,15 @@ class PokemonTipo(SQLModel, table=True):
         back_populates="pokemones_tipo_2",
         sa_relationship_kwargs={"foreign_keys": "[PokemonTipo.tipo_id_2]"},
     )
+
+
+class Movimiento(SQLModel, table=True):
+    move_id: int = Field(primary_key=True)
+    nombre: str
+    tipo_id: int = Field(foreign_key="tipo.tipo_id")
+    categoria: str
+    potencia: int
+    precision: int
+    usos: int
+    efecto: str
+    tipo: Tipo = Relationship(back_populates="movimientos")

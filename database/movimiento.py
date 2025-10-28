@@ -1,4 +1,8 @@
 from models.movimiento import Movimiento, MovimientoReducido
+from models.tipo import Tipo as Tipos
+from models.tablas import Movimiento as MovimientoTabla
+from sqlmodel import Session, select
+from sqlalchemy.orm import joinedload, selectinload
 from fastapi import HTTPException, status
 
 
@@ -19,30 +23,25 @@ class DBMovimientos:
             status_code=status.HTTP_404_NOT_FOUND, detail="Movimiento no encontrado"
         )
 
-    # Funcion que lista todos los movimientos en su version reducida
-    def lista_movimientos_reducido(self) -> list[MovimientoReducido]:
-        # Lista vacia de todos los movimientos en su version reducida
-        movimientos_reducidos = []
-        # Recorro todos los movimientos y los agrego a la lista de movimientos reducidos
-        for movimiento in self.movimientos:
-            id_movimiento = movimiento.id
-            nombre_movimiento = movimiento.nombre
-            tipo_movimiento = movimiento.tipo
-            categoria_movimiento = movimiento.categoria
-            potencia_movimiento = movimiento.potencia
-            precision_movimiento = movimiento.precision
-            pp_movimiento = movimiento.usos
-            efecto_movimiento = movimiento.efecto
-            movimientos_reducidos.append(
-                MovimientoReducido(
-                    id=id_movimiento,
-                    nombre=nombre_movimiento,
-                    tipo=tipo_movimiento,
-                    categoria=categoria_movimiento,
-                    potencia=potencia_movimiento,
-                    precision=precision_movimiento,
-                    usos=pp_movimiento,
-                    efecto=efecto_movimiento,
+    def lista_movimientos_tabla(self, session: Session) -> list[MovimientoReducido]:
+        movimientos = session.exec(
+            select(MovimientoTabla).options(selectinload(MovimientoTabla.tipo))
+        ).all()
+        lista_movimientos = []
+        for movimiento in movimientos:
+            if movimiento.tipo is not None:
+                lista_movimientos.append(
+                    MovimientoReducido(
+                        id=movimiento.move_id,
+                        nombre=movimiento.nombre,
+                        tipo=Tipos(
+                            id=movimiento.tipo_id, nombre=movimiento.tipo.nombre
+                        ),
+                        categoria=movimiento.categoria,
+                        potencia=movimiento.potencia,
+                        precision=movimiento.precision,
+                        usos=movimiento.usos,
+                        efecto=movimiento.efecto,
+                    )
                 )
-            )
-        return movimientos_reducidos
+        return lista_movimientos
