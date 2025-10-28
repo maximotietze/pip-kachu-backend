@@ -28,7 +28,7 @@ class DBPokemons:
             status_code=status.HTTP_404_NOT_FOUND, detail="Pokemon no encontrado"
         )
 
-    def lista_pokemons_tabla(self, session: Session):
+    def lista_pokemons_tabla(self, session: Session) -> list[PokemonReducido]:
         pokemons = session.exec(
             select(PokemonTabla).options(selectinload(PokemonTabla.tipos))
         ).all()
@@ -37,17 +37,11 @@ class DBPokemons:
             for tipo in pokemon.tipos:
                 tipos_lista = []
                 tipos_lista.append(
-                    {
-                        "id": tipo.tipo_1.tipo_id,
-                        "nombre": tipo.tipo_1.nombre,
-                    }
+                    Tipo(id=tipo.tipo_1.tipo_id, nombre=tipo.tipo_1.nombre)
                 )
                 if tipo.tipo_2:
                     tipos_lista.append(
-                        {
-                            "id": tipo.tipo_2.tipo_id,
-                            "nombre": tipo.tipo_2.nombre,
-                        }
+                        Tipo(id=tipo.tipo_2.tipo_id, nombre=tipo.tipo_2.nombre)
                     )
             lista_pokemons.append(
                 PokemonReducido(
