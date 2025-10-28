@@ -1,9 +1,5 @@
 from models.pokemon import Pokemon, PokemonReducido
-from models.tablas import (
-    Pokemon as PokemonTabla,
-    PokemonTipo as PokemonTipoTabla,
-    Tipo as TipoTabla,
-)
+from models.tablas import Pokemon as PokemonTabla
 from models.tipo import Tipo
 from sqlmodel import Session, select
 from sqlalchemy.orm import selectinload
@@ -30,7 +26,7 @@ class DBPokemons:
 
     def lista_pokemons_tabla(self, session: Session) -> list[PokemonReducido]:
         pokemons = session.exec(
-            select(PokemonTabla).options(selectinload(PokemonTabla.tipos))
+            select(PokemonTabla).options(selectinload(PokemonTabla.tipos))  # type: ignore
         ).all()
         lista_pokemons = []
         for pokemon in pokemons:
