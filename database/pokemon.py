@@ -1,5 +1,12 @@
 from models.pokemon import Pokemon, PokemonReducido
+from models.tablas import (
+    Pokemon as PokemonTabla,
+    PokemonTipo as PokemonTipoTabla,
+    Tipo as TipoTabla,
+)
 from models.tipo import Tipo
+from sqlmodel import Session, select
+from sqlalchemy.orm import selectinload
 
 from fastapi import HTTPException, status
 
@@ -20,6 +27,32 @@ class DBPokemons:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Pokemon no encontrado"
         )
+
+    def lista_pokemons_tabla(self, session: Session) -> list[PokemonReducido]:
+        pokemons = session.exec(
+            select(PokemonTabla).options(selectinload(PokemonTabla.tipos))
+        ).all()
+        lista_pokemons = []
+        for pokemon in pokemons:
+            for tipo in pokemon.tipos:
+                tipos_lista = []
+                tipos_lista.append(
+                    Tipo(id=tipo.tipo_1.tipo_id, nombre=tipo.tipo_1.nombre)
+                )
+                if tipo.tipo_2:
+                    tipos_lista.append(
+                        Tipo(id=tipo.tipo_2.tipo_id, nombre=tipo.tipo_2.nombre)
+                    )
+            lista_pokemons.append(
+                PokemonReducido(
+                    id=pokemon.pokemon_id,
+                    nombre=pokemon.pokemon_nombre,
+                    imagen=pokemon.pokemon_imagen,
+                    tipos=tipos_lista,
+                )
+            )
+
+        return lista_pokemons
 
     # Funcion que lista todos los pokemons en su version reducida
     def lista_pokemon_reducido(self) -> list[PokemonReducido]:

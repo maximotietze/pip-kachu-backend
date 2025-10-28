@@ -5,6 +5,7 @@ from fastapi import Depends
 from database.pokemon import DBPokemons
 from database.movimiento import DBMovimientos
 from database.equipo import DBEquipos
+from database.tipo import DBTipos
 
 __database_instance_pokemons = None
 __database_instance_movimientos = None
@@ -22,6 +23,9 @@ def init_dep() -> None:
 
     global __database_instance_equipos
     __database_instance_equipos = DBEquipos()
+
+    global __database_instance_tipos
+    __database_instance_tipos = DBTipos()
 
 
 def get_database_pokemons() -> DBPokemons:
@@ -48,6 +52,15 @@ def get_database_equipos() -> DBEquipos:
     return __database_instance_equipos
 
 
+def get_database_tipos() -> DBTipos:
+    global __database_instance_tipos
+    if __database_instance_tipos is None:
+        msg = "DB instance not initialized."
+        raise RuntimeError(msg)
+    return __database_instance_tipos
+
+
 DBPokemonsDep = Annotated[DBPokemons, Depends(get_database_pokemons)]
 DBMovimientosDep = Annotated[DBMovimientos, Depends(get_database_movimientos)]
 DBEquiposDep = Annotated[DBEquipos, Depends(get_database_equipos)]
+DBTiposDep = Annotated[DBTipos, Depends(get_database_tipos)]
