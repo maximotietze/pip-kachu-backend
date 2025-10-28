@@ -6,7 +6,7 @@ from models.tablas import (
 )
 from models.tipo import Tipo
 from sqlmodel import Session, select
-from sqlalchemy.orm import aliased
+from sqlalchemy.orm import selectinload
 
 from fastapi import HTTPException, status
 
@@ -29,41 +29,32 @@ class DBPokemons:
         )
 
     def lista_pokemons_tabla(self, session: Session):
-        t1 = aliased(TipoTabla)
-        t2 = aliased(TipoTabla)
-
-        query = (
-            select(
-                PokemonTabla.pokemon_id,
-                PokemonTabla.pokemon_nombre,
-                PokemonTabla.pokemon_imagen,
-                PokemonTipoTabla.tipo_id_1,
-                t1.nombre.label("tipo1_nombre"),
-                PokemonTipoTabla.tipo_id_2,
-                t2.nombre.label("tipo2_nombre"),
-            )
-            .join(
-                PokemonTipoTabla, PokemonTipoTabla.pokemon_id == PokemonTabla.pokemon_id
-            )
-            .join(t1, PokemonTipoTabla.tipo_id_1 == t1.tipo_id)
-            .outerjoin(t2, PokemonTipoTabla.tipo_id_2 == t2.tipo_id)
-        )
-        pokemons = session.exec(query).mappings().all()
+        pokemons = session.exec(
+            select(PokemonTabla).options(selectinload(PokemonTabla.tipos))
+        ).all()
         lista_pokemons = []
         for pokemon in pokemons:
-            if pokemon["tipo_id_2"] is None:
-                tipo = [Tipo(id=pokemon["tipo_id_1"], nombre=pokemon["tipo1_nombre"])]
-            else:
-                tipo = [
-                    Tipo(id=pokemon["tipo_id_1"], nombre=pokemon["tipo1_nombre"]),
-                    Tipo(id=pokemon["tipo_id_2"], nombre=pokemon["tipo2_nombre"]),
-                ]
+            for tipo in pokemon.tipos:
+                tipos_lista = []
+                tipos_lista.append(
+                    {
+                        "id": tipo.tipo_1.tipo_id,
+                        "nombre": tipo.tipo_1.nombre,
+                    }
+                )
+                if tipo.tipo_2:
+                    tipos_lista.append(
+                        {
+                            "id": tipo.tipo_2.tipo_id,
+                            "nombre": tipo.tipo_2.nombre,
+                        }
+                    )
             lista_pokemons.append(
                 PokemonReducido(
-                    id=pokemon["pokemon_id"],
-                    nombre=pokemon["pokemon_nombre"],
-                    imagen=pokemon["pokemon_imagen"],
-                    tipos=tipo,
+                    id=pokemon.pokemon_id,
+                    nombre=pokemon.pokemon_nombre,
+                    imagen=pokemon.pokemon_imagen,
+                    tipos=tipos_lista,
                 )
             )
 
