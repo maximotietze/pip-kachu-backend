@@ -29,6 +29,13 @@ class Pokemon(SQLModel, table=True):
     )
 
 
+class Debilidad(SQLModel, table=True):
+    tipo_id: int = Field(default=None, foreign_key="tipo.tipo_id", primary_key=True)
+    tipo_debilidad_id: int = Field(
+        default=None, foreign_key="tipo.tipo_id", primary_key=True
+    )
+
+
 class Tipo(SQLModel, table=True):
     tipo_id: int = Field(primary_key=True)
     nombre: str
@@ -42,6 +49,13 @@ class Tipo(SQLModel, table=True):
         sa_relationship_kwargs={"foreign_keys": "[PokemonTipo.tipo_id_2]"},
     )
     movimientos: list["Movimiento"] = Relationship(back_populates="tipo")
+    debilidades: list["Tipo"] = Relationship(
+        link_model=Debilidad,
+        sa_relationship_kwargs={
+            "primaryjoin": "Tipo.tipo_id==Debilidad.tipo_id",
+            "secondaryjoin": "Tipo.tipo_id==Debilidad.tipo_debilidad_id",
+        },
+    )
 
 
 class Estadistica(SQLModel, table=True):
