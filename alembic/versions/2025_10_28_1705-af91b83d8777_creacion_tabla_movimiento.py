@@ -22,7 +22,7 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     op.create_table(
         "movimiento",
-        sa.Column("move_id", sa.Integer, primary_key=True),
+        sa.Column("id", sa.Integer, primary_key=True),
         sa.Column("nombre", sa.Integer, nullable=False),
         sa.Column("tipo_id", sa.Integer, nullable=False),
         sa.Column("categoria", sa.Integer, nullable=False),
@@ -32,7 +32,7 @@ def upgrade() -> None:
         sa.Column("efecto", sa.Integer, nullable=False),
         sa.ForeignKeyConstraint(
             ["tipo_id"],
-            ["tipo.tipo_id"],
+            ["tipo.id"],
         ),
     )
 

@@ -24,7 +24,7 @@ def upgrade() -> None:
         "evolucion",
         sa.Column("pokemon_id", sa.Integer, primary_key=True),
         sa.Column("id_evolucion", sa.Integer, primary_key=True),
-        sa.ForeignKeyConstraint(["pokemon_id"], ["pokemon.pokemon_id"]),
+        sa.ForeignKeyConstraint(["pokemon_id"], ["pokemon.id"]),
     )
 
 
