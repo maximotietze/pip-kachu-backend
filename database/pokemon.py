@@ -1,14 +1,8 @@
-from models.pokemon import Pokemon, PokemonReducido, PokemonIntegrante
-from models.tablas import (
-    Pokemon as PokemonTabla,
-    PokemonTipo as PokemonTipoTabla,
-    Tipo as TipoTabla,
-    Estadistica as EstadisticaTabla,
-)
-from models.estadisticas import Estadistica
+from models.pokemon import Pokemon, PokemonReducido
+from models.tablas import Pokemon as PokemonTabla
 from models.tipo import Tipo
 from sqlmodel import Session, select
-from sqlalchemy.orm import aliased
+from sqlalchemy.orm import selectinload
 
 from fastapi import HTTPException, status
 
@@ -30,58 +24,27 @@ class DBPokemons:
             status_code=status.HTTP_404_NOT_FOUND, detail="Pokemon no encontrado"
         )
 
-    def lista_pokemons_tabla(self, session: Session):
-        t1 = aliased(TipoTabla)
-        t2 = aliased(TipoTabla)
-        e = aliased(EstadisticaTabla)
-        query = (
-            select(
-                PokemonTabla.pokemon_id,
-                PokemonTabla.pokemon_nombre,
-                PokemonTabla.pokemon_imagen,
-                PokemonTipoTabla.tipo_id_1,
-                t1.nombre.label("tipo1_nombre"),
-                PokemonTipoTabla.tipo_id_2,
-                t2.nombre.label("tipo2_nombre"),
-                e.ataque,
-                e.defensa,
-                e.ataque_especial,
-                e.defensa_especial,
-                e.puntos_de_golpe,
-                e.velocidad,
-            )
-            .join(
-                PokemonTipoTabla, PokemonTipoTabla.pokemon_id == PokemonTabla.pokemon_id
-            )
-            .join(t1, PokemonTipoTabla.tipo_id_1 == t1.tipo_id)
-            .join(e, e.pokemon_id == PokemonTabla.pokemon_id)
-            .outerjoin(t2, PokemonTipoTabla.tipo_id_2 == t2.tipo_id)
-        )
-        pokemons = session.exec(query).mappings().all()
+    def lista_pokemons_tabla(self, session: Session) -> list[PokemonReducido]:
+        pokemons = session.exec(
+            select(PokemonTabla).options(selectinload(PokemonTabla.tipos))  # type: ignore
+        ).all()
         lista_pokemons = []
         for pokemon in pokemons:
-            if pokemon["tipo_id_2"] is None:
-                tipo = [Tipo(id=pokemon["tipo_id_1"], nombre=pokemon["tipo1_nombre"])]
-            else:
-                tipo = [
-                    Tipo(id=pokemon["tipo_id_1"], nombre=pokemon["tipo1_nombre"]),
-                    Tipo(id=pokemon["tipo_id_2"], nombre=pokemon["tipo2_nombre"]),
-                ]
-            estadistica = Estadistica(
-                ataque=pokemon["ataque"],
-                defensa=pokemon["defensa"],
-                ataque_especial=pokemon["ataque_especial"],
-                defensa_especial=pokemon["defensa_especial"],
-                puntos_de_golpe=pokemon["puntos_de_golpe"],
-                velocidad=pokemon["velocidad"],
-            )
+            for tipo in pokemon.tipos:
+                tipos_lista = []
+                tipos_lista.append(
+                    Tipo(id=tipo.tipo_1.tipo_id, nombre=tipo.tipo_1.nombre)
+                )
+                if tipo.tipo_2:
+                    tipos_lista.append(
+                        Tipo(id=tipo.tipo_2.tipo_id, nombre=tipo.tipo_2.nombre)
+                    )
             lista_pokemons.append(
-                PokemonIntegrante(
-                    id=pokemon["pokemon_id"],
-                    nombre=pokemon["pokemon_nombre"],
-                    imagen=pokemon["pokemon_imagen"],
-                    tipos=tipo,
-                    estadisticas=estadistica,
+                PokemonReducido(
+                    id=pokemon.pokemon_id,
+                    nombre=pokemon.pokemon_nombre,
+                    imagen=pokemon.pokemon_imagen,
+                    tipos=tipos_lista,
                 )
             )
 
