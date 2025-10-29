@@ -1,4 +1,4 @@
-from models.pokemon import Pokemon, PokemonReducido
+from models.pokemon import Pokemon, PokemonReducido, PokemonEvolucion
 from models.tablas import Pokemon as PokemonTabla
 from models.tipo import Tipo, TipoPokemon
 from models.estadisticas import Estadistica
@@ -23,6 +23,7 @@ class DBPokemons:
             .where(PokemonTabla.pokemon_id == id)
             .options(selectinload(PokemonTabla.estadisticas))
             .options(selectinload(PokemonTabla.tipos))
+            .options(selectinload(PokemonTabla.evoluciones))
         )
         resultado = session.exec(query).first()
 
@@ -39,7 +40,15 @@ class DBPokemons:
                         id=tipo.tipo_2.tipo_id, nombre=tipo.tipo_2.nombre, debilidad=[]
                     )
                 )
-
+        evoluciones_pokemon = []
+        for evolucion in resultado.evoluciones:
+            evoluciones_pokemon.append(
+                PokemonEvolucion(
+                    id=evolucion.pokemon_id,
+                    imagen=evolucion.pokemon_imagen,
+                    nombre=evolucion.pokemon_nombre,
+                )
+            )
         if resultado is None:
             return None
         return Pokemon(
@@ -49,7 +58,7 @@ class DBPokemons:
             altura=resultado.pokemon_altura,
             peso=resultado.pokemon_peso,
             tipos=tipos_del_pokemon,
-            evoluciones=[],
+            evoluciones=evoluciones_pokemon,
             estadisticas=Estadistica(
                 ataque=resultado.estadisticas.ataque,
                 defensa=resultado.estadisticas.defensa,
