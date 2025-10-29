@@ -10,9 +10,9 @@ router = APIRouter()
 
 
 # Router para mostrar un pokemon por id
-@router.get("/{id}", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
-def mostrar_pokemon(db: DBPokemonsDep, id: int) -> Pokemon:
-    return db.buscar_pokemon(id)
+@router.get("/{id}")
+def mostrar_pokemon(db: DBPokemonsDep, id: int, session: SessionDep):
+    return db.buscar_pokemon(session, id)
 
 
 @router.get("")
