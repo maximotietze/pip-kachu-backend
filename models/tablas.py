@@ -1,6 +1,15 @@
 from sqlmodel import SQLModel, Field, Relationship
 
 
+class Evolucion(SQLModel, table=True):
+    id_evolucion: int = Field(
+        default=None, foreign_key="pokemon.pokemon_id", primary_key=True
+    )
+    pokemon_id: int = Field(
+        default=None, foreign_key="pokemon.pokemon_id", primary_key=True
+    )
+
+
 class Pokemon(SQLModel, table=True):
     pokemon_id: int = Field(primary_key=True)
     pokemon_nombre: str
@@ -10,6 +19,14 @@ class Pokemon(SQLModel, table=True):
     tipos: list["PokemonTipo"] = Relationship(back_populates="pokemon")
     movimientos: list["PokemonMovimiento"] = Relationship(back_populates="pokemon")
     estadisticas: "Estadistica" = Relationship(back_populates="pokemon")
+    evoluciones: list["Pokemon"] = Relationship(
+        back_populates=None,
+        link_model=Evolucion,
+        sa_relationship_kwargs={
+            "primaryjoin": "Pokemon.pokemon_id == Evolucion.pokemon_id",
+            "secondaryjoin": "Pokemon.pokemon_id == Evolucion.id_evolucion",
+        },
+    )
 
 
 class Tipo(SQLModel, table=True):
