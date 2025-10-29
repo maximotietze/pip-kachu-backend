@@ -1,5 +1,5 @@
 from models.pokemon import Pokemon, PokemonReducido, PokemonEvolucion
-from models.tablas import Pokemon as PokemonTabla
+from models.tablas import Pokemon as PokemonTabla, PokemonTipo, Tipo as TipoTabla
 from models.tipo import Tipo, TipoPokemon
 from models.estadisticas import Estadistica
 from models.movimiento import MovimientoReducido
@@ -22,27 +22,53 @@ class DBPokemons:
         query = (
             select(PokemonTabla)
             .where(PokemonTabla.pokemon_id == id)
-            .options(selectinload(PokemonTabla.estadisticas))  # type: ignore
-            .options(selectinload(PokemonTabla.tipos))  # type: ignore
+            .options(
+                selectinload(PokemonTabla.tipos).options(
+                    selectinload(PokemonTipo.tipo_1).selectinload(
+                        TipoTabla.debilidades
+                    ),
+                    selectinload(PokemonTipo.tipo_2).selectinload(
+                        TipoTabla.debilidades
+                    ),
+                )
+            )
+            .options(selectinload(PokemonTabla.evoluciones))
+            .options(selectinload(PokemonTabla.estadisticas))
             .options(selectinload(PokemonTabla.evoluciones))  # type: ignore
             .options(selectinload(PokemonTabla.movimientos))  # type: ignore
         )
+        resultado = session.exec(query).first()
         resultado = session.exec(query).first()
 
         tipos_del_pokemon = []
         if resultado:
             for tipo in resultado.tipos:
+                debilidades: list[Tipo] = []
+                for debilidad in tipo.tipo_1.debilidades:
+                    nueva_debilidad = Tipo(
+                        id=debilidad.tipo_id, nombre=debilidad.nombre
+                    )
+                    debilidades.append(nueva_debilidad)
+
                 tipos_del_pokemon.append(
                     TipoPokemon(
-                        id=tipo.tipo_1.tipo_id, nombre=tipo.tipo_1.nombre, debilidad=[]
+                        id=tipo.tipo_1.tipo_id,
+                        nombre=tipo.tipo_1.nombre,
+                        debilidad=debilidades,
                     )
                 )
                 if tipo.tipo_2:
+                    debilidades: list[Tipo] = []
+                    for debilidad in tipo.tipo_2.debilidades:
+                        nueva_debilidad = Tipo(
+                            id=debilidad.tipo_id, nombre=debilidad.nombre
+                        )
+                        debilidades.append(nueva_debilidad)
                     tipos_del_pokemon.append(
                         TipoPokemon(
                             id=tipo.tipo_2.tipo_id,
                             nombre=tipo.tipo_2.nombre,
-                            debilidad=[],
+                            debilidad=debilidades,
                         )
                     )
             evoluciones_pokemon = []
