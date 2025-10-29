@@ -1,4 +1,2 @@
 fastapi[standard]
 pytest
-alembic
-sqlmodel

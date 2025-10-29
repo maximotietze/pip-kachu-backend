@@ -1,91 +1,48 @@
-from models.movimiento import (
-    Movimiento,
-    MovimientoReducido,
-    PokemonMovimiento,
-)
-from models.tipo import Tipo
-from models.tablas import Movimiento as MovimientoTabla
-from sqlmodel import Session, select
-from sqlalchemy.orm import joinedload, selectinload
+from models.movimiento import Movimiento, MovimientoReducido
 from fastapi import HTTPException, status
 
 
 class DBMovimientos:
-    def buscar_movimiento_tabla(self, session: Session, id: int) -> Movimiento:
-        movimiento = session.exec(
-            select(MovimientoTabla)
-            .options(selectinload(MovimientoTabla.pokemons))  # type: ignore
-            .where(MovimientoTabla.move_id == id)
-        ).first()
-        movimiento_huevo = []
-        movimiento_nivel = []
-        movimiento_maquina = []
-        if movimiento:
-            for pokemon in movimiento.pokemons:
-                if pokemon.method_id == 2:
-                    movimiento_huevo.append(
-                        PokemonMovimiento(
-                            id=pokemon.pokemon.pokemon_id,
-                            imagen=pokemon.pokemon.pokemon_imagen,
-                            nombre=pokemon.pokemon.pokemon_nombre,
-                            altura=pokemon.pokemon.pokemon_altura,
-                            peso=pokemon.pokemon.pokemon_peso,
-                        )
-                    )
-                if pokemon.method_id == 4:
-                    movimiento_maquina.append(
-                        PokemonMovimiento(
-                            id=pokemon.pokemon.pokemon_id,
-                            imagen=pokemon.pokemon.pokemon_imagen,
-                            nombre=pokemon.pokemon.pokemon_nombre,
-                            altura=pokemon.pokemon.pokemon_altura,
-                            peso=pokemon.pokemon.pokemon_peso,
-                        )
-                    )
-                if pokemon.method_id == 1:
-                    movimiento_nivel.append(
-                        PokemonMovimiento(
-                            id=pokemon.pokemon.pokemon_id,
-                            imagen=pokemon.pokemon.pokemon_imagen,
-                            nombre=pokemon.pokemon.pokemon_nombre,
-                            altura=pokemon.pokemon.pokemon_altura,
-                            peso=pokemon.pokemon.pokemon_peso,
-                        )
-                    )
-            return Movimiento(
-                id=movimiento.move_id,
-                nombre=movimiento.nombre,
-                tipo=Tipo(id=movimiento.tipo.tipo_id, nombre=movimiento.tipo.nombre),
-                categoria=movimiento.categoria,
-                potencia=movimiento.potencia,
-                precision=movimiento.precision,
-                usos=movimiento.usos,
-                efecto=movimiento.efecto,
-                pokemon_por_huevo=movimiento_huevo,
-                pokemon_por_nivel=movimiento_nivel,
-                pokemon_por_maquina=movimiento_maquina,
-            )
+    # Base de datos de movimientos
+    def __init__(self) -> None:
+        self.movimientos = []
+
+    def cargar_movimientos(self, movimientos: list[Movimiento]) -> None:
+        self.movimientos = movimientos
+
+    # Funcion que busca un movimiento por id
+    def buscar_movimiento(self, id) -> Movimiento:
+        for movimiento in self.movimientos:
+            if id == movimiento.id:
+                return movimiento
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Movimiento no encontrado"
         )
 
-    def lista_movimientos_tabla(self, session: Session) -> list[MovimientoReducido]:
-        movimientos = session.exec(
-            select(MovimientoTabla).options(selectinload(MovimientoTabla.tipo))  # type: ignore
-        ).all()
-        lista_movimientos = []
-        for movimiento in movimientos:
-            if movimiento.tipo is not None:
-                lista_movimientos.append(
-                    MovimientoReducido(
-                        id=movimiento.move_id,
-                        nombre=movimiento.nombre,
-                        tipo=Tipo(id=movimiento.tipo_id, nombre=movimiento.tipo.nombre),
-                        categoria=movimiento.categoria,
-                        potencia=movimiento.potencia,
-                        precision=movimiento.precision,
-                        usos=movimiento.usos,
-                        efecto=movimiento.efecto,
-                    )
+    # Funcion que lista todos los movimientos en su version reducida
+    def lista_movimientos_reducido(self) -> list[MovimientoReducido]:
+        # Lista vacia de todos los movimientos en su version reducida
+        movimientos_reducidos = []
+        # Recorro todos los movimientos y los agrego a la lista de movimientos reducidos
+        for movimiento in self.movimientos:
+            id_movimiento = movimiento.id
+            nombre_movimiento = movimiento.nombre
+            tipo_movimiento = movimiento.tipo
+            categoria_movimiento = movimiento.categoria
+            potencia_movimiento = movimiento.potencia
+            precision_movimiento = movimiento.precision
+            pp_movimiento = movimiento.usos
+            efecto_movimiento = movimiento.efecto
+            movimientos_reducidos.append(
+                MovimientoReducido(
+                    id=id_movimiento,
+                    nombre=nombre_movimiento,
+                    tipo=tipo_movimiento,
+                    categoria=categoria_movimiento,
+                    potencia=potencia_movimiento,
+                    precision=precision_movimiento,
+                    usos=pp_movimiento,
+                    efecto=efecto_movimiento,
                 )
-        return lista_movimientos
+            )
+        return movimientos_reducidos

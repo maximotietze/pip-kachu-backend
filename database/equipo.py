@@ -32,10 +32,15 @@ class DBEquipos:
     def mostrar_equipo(self, id_equipo: int) -> EquipoCompleto:
         # Recorro todos los equipos y busco el equipo con el id
         for equipo in self.equipos:
+            # Lista vacia de integrantes completos
             integrantes_completos = []
+            # Si el id del equipo coincide con el id del equipo buscado
             if equipo.id == id_equipo:
+                # Recorro todos los integrantes del equipo
                 for integrante in equipo.integrantes:
+                    # Recorro todos los pokemons y busco el pokemon del integrante
                     for pokemon in self.pokemons:
+                        # Lista vacia de tipos del pokemon
                         pokemon_tipos = []
                         # Si el id del pokemon coincide con el id del pokemon del integrante
                         if integrante.pokemon.id == pokemon.id:
@@ -71,6 +76,7 @@ class DBEquipos:
 
     # Funcion que lista todos los equipos en su version reducida
     def lista_equipos(self) -> list[EquipoReducido]:
+        # Lista vacia de todos los equipos en su version reducida
         equipos_reducidos = []
         # Recorro todos los equipos y los agrego a la lista de equipos reducidos
         for equipo in self.equipos:
@@ -90,6 +96,7 @@ class DBEquipos:
     def crear_equipo(self, nombre_equipo: CrearEquipo) -> Equipo:
         # Verifico si el nombre del equipo ya existe
         for equipo in self.equipos:
+            # Si el nombre del equipo ya existe, lanzo una excepcion
             if equipo.nombre == nombre_equipo.nombre:
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
@@ -98,14 +105,14 @@ class DBEquipos:
         id_equipo = max((equipo.id for equipo in self.equipos), default=0) + 1
         nuevo_equipo = Equipo(id=id_equipo, nombre=nombre_equipo.nombre, integrantes=[])
         self.equipos.append(nuevo_equipo)
-        return nuevo_equipo
+        return Equipo(id=id_equipo, nombre=nombre_equipo.nombre, integrantes=[])
 
     # Funcion que actualiza el nombre de un equipo
     def actualizar_equipo(self, id_equipo: int, nombre_equipo: CrearEquipo) -> Equipo:
         # Recorro todos los equipos y busco el equipo con el id
         for equipo in self.equipos:
             # Si el nombre del equipo a agregar ya existe, lanzo una excepcion
-            if equipo.nombre == nombre_equipo.nombre and not equipo.id == id_equipo:
+            if equipo.nombre == nombre_equipo.nombre:
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
                     detail=f"El equipo {nombre_equipo.nombre} ya existe",
@@ -125,6 +132,7 @@ class DBEquipos:
     def eliminar_equipo(self, id_equipo: int) -> Equipo:
         # Recorro todos los equipos y busco el equipo con el id
         for i, equipo in enumerate(self.equipos):
+            # Si el id del equipo coincide con el id del equipo buscado, lo elimino
             if equipo.id == id_equipo:
                 equipo_eliminado = self.equipos.pop(i)
                 return equipo_eliminado
@@ -138,8 +146,23 @@ class DBEquipos:
     def agregar_integrante(
         self, id_equipo: int, nuevo_integrante: AgregarIntegrante
     ) -> IntegranteReducido:
+        # Lista vacia de pokemons en su version reducida
+        pokemons_reducidos = []
+        # Recorro todos los pokemons y los agrego a la lista de pokemons reducidos
+        for pokemon in self.pokemons:
+            # Creo un pokemon reducido con su id, nombre, imagen y tipos
+            tipos = []
+            for tipo_pokemon in pokemon.tipos:
+                tipo = Tipo(id=tipo_pokemon.id, nombre=tipo_pokemon.nombre)
+                tipos.append(tipo)
+
+            pokemon_reducido = PokemonReducido(
+                id=pokemon.id, nombre=pokemon.nombre, imagen=pokemon.imagen, tipos=tipos
+            )
+            pokemons_reducidos.append(pokemon_reducido)
         # Recorro todos los equipos y busco el equipo con el id
         for equipo in self.equipos:
+            # Si el id del equipo coincide con el id del equipo buscado
             if equipo.id == id_equipo:
                 # Si el equipo ya tiene 6 integrantes, lanzo una excepcion
                 if len(equipo.integrantes) == 6:
@@ -148,22 +171,12 @@ class DBEquipos:
                         detail=f"El Equipo con id {id_equipo} ya tiene 6 integrantes",
                     )
                 # Recorro todos los pokemons reducidos y busco el pokemon con el id del pokemon del nuevo integrante
-                for pokemon in self.pokemons:
-                    if pokemon.id == nuevo_integrante.id_pokemon:
-                        tipos = []
-                        for tipo_pokemon in pokemon.tipos:
-                            tipo = Tipo(id=tipo_pokemon.id, nombre=tipo_pokemon.nombre)
-                            tipos.append(tipo)
-
-                        pokemon_reducido = PokemonReducido(
-                            id=pokemon.id,
-                            nombre=pokemon.nombre,
-                            imagen=pokemon.imagen,
-                            tipos=tipos,
-                        )
+                for pokemon_reducido in pokemons_reducidos:
+                    if pokemon_reducido.id == nuevo_integrante.id_pokemon:
                         # Si ya hay integrantes, se le suma 1 al id del integrante nuevo
                         if equipo.integrantes:
                             id_integrante = (equipo.integrantes[-1].id) + 1
+                        # Si no hay integrantes
                         else:
                             id_integrante = 1
                         integrante_nuevo: IntegranteReducido = IntegranteReducido(
@@ -200,12 +213,13 @@ class DBEquipos:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"El movimiento con id {movimiento_a_agregar.id_movimiento} no existe",
             )
-
         # Recorro todos los equipos y busco el equipo con el id
         for equipo in self.equipos:
+            # Si el id del equipo coincide con el id del equipo buscado
             if equipo.id == id_equipo:
                 # Recorro todos los integrantes del equipo
                 for integrante in equipo.integrantes:
+                    # Si el id del integrante coincide con el id del integrante buscado
                     if integrante.id == id_integrante:
                         # Si el integrante ya tiene 4 movimientos, lanzo una excepcion
                         if len(integrante.movimientos) == 4:
@@ -213,14 +227,9 @@ class DBEquipos:
                                 status_code=status.HTTP_409_CONFLICT,
                                 detail=f"No puedes agregar el movimiento con id {movimiento_a_agregar.id_movimiento} porque has alcanzado el maximo de movimientos por integrante, que es 4.",
                             )
-                        for movimiento in integrante.movimientos:
-                            if movimiento.id == movimiento_a_agregar.id_movimiento:
-                                raise HTTPException(
-                                    status_code=status.HTTP_409_CONFLICT,
-                                    detail=f"El integrante ya tiene el movimiento con id {movimiento_a_agregar.id_movimiento}",
-                                )
                         # Recorro todos los movimientos y busco el movimiento con el id del movimiento a agregar
                         for pokemon in self.pokemons:
+                            # Si el pokemon del integrante coincide con el pokemon del movimiento a agregar
                             if pokemon.id == integrante.pokemon.id:
                                 # Recorro los movimientos que aprende el pokemon, y si coinciden, los agrego
                                 for movimiento in pokemon.movimientos_huevo:
@@ -266,9 +275,11 @@ class DBEquipos:
     ) -> IntegranteReducido:
         # Recorro todos los equipos y busco el equipo con el id
         for equipo in self.equipos:
+            # Si el id del equipo coincide con el id del equipo buscado
             if equipo.id == id_equipo:
                 # Recorro todos los integrantes del equipo
                 for integrante in equipo.integrantes:
+                    # Si el id del integrante coincide con el id del integrante buscado
                     if integrante.id == id_integrante:
                         lista_movimientos = integrante_info.movimientos
                         # Si se pasa un nuevo apodo, lo actualizo
@@ -279,6 +290,7 @@ class DBEquipos:
                                 status_code=status.HTTP_409_CONFLICT,
                                 detail=f"Has alcanzado el maximo de movimientos por integrante, que es 4.",
                             )
+                        # Lista vacia de movimientos nuevos
                         movimientos_nuevos = []
                         integrante.movimientos = []
                         # Recorro los movimientos que aprende el pokemon, y si coinciden, los agrego
@@ -319,9 +331,11 @@ class DBEquipos:
     ) -> IntegranteReducido:
         # Recorro todos los equipos y busco el equipo con el id
         for equipo in self.equipos:
+            # Si el id del equipo coincide con el id del equipo buscado
             if equipo.id == id_equipo:
                 # Recorro todos los integrantes del equipo
                 for integrante in equipo.integrantes:
+                    # Si el id del integrante coincide con el id del integrante buscado, lo eliminamos
                     if integrante.id == id_integrante:
                         equipo.integrantes.remove(integrante)
                         return integrante

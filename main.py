@@ -4,13 +4,13 @@ from fastapi import FastAPI
 
 from dependencies.dependencies import init_dep
 from routes.routes import api_router
-from dependencies.sqlmodel import init_engine
+from seed import seed
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_dep()
-    init_engine()
+    seed()
     yield
 
 
