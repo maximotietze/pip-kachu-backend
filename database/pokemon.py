@@ -1,6 +1,7 @@
 from models.pokemon import Pokemon, PokemonReducido
 from models.tablas import Pokemon as PokemonTabla
-from models.tipo import Tipo
+from models.tipo import Tipo, TipoPokemon
+from models.estadisticas import Estadistica
 from sqlmodel import Session, select
 from sqlalchemy.orm import selectinload
 
@@ -16,12 +17,50 @@ class DBPokemons:
         self.pokemons = pokemons
 
     # Funcion que busca un pokemon por id
-    def buscar_pokemon(self, id) -> Pokemon:
-        for pokemon in self.pokemons:
-            if id == pokemon.id:
-                return pokemon
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Pokemon no encontrado"
+    def buscar_pokemon(self, session: Session, id: int) -> Pokemon:
+        query = (
+            select(PokemonTabla)
+            .where(PokemonTabla.pokemon_id == id)
+            .options(selectinload(PokemonTabla.estadisticas))
+            .options(selectinload(PokemonTabla.tipos))
+        )
+        resultado = session.exec(query).first()
+
+        tipos_del_pokemon = []
+        for tipo in resultado.tipos:
+            tipos_del_pokemon.append(
+                TipoPokemon(
+                    id=tipo.tipo_1.tipo_id, nombre=tipo.tipo_1.nombre, debilidad=[]
+                )
+            )
+            if tipo.tipo_2:
+                tipos_del_pokemon.append(
+                    TipoPokemon(
+                        id=tipo.tipo_2.tipo_id, nombre=tipo.tipo_2.nombre, debilidad=[]
+                    )
+                )
+
+        if resultado is None:
+            return None
+        return Pokemon(
+            id=resultado.pokemon_id,
+            nombre=resultado.pokemon_nombre,
+            imagen=resultado.pokemon_imagen,
+            altura=resultado.pokemon_altura,
+            peso=resultado.pokemon_peso,
+            tipos=tipos_del_pokemon,
+            evoluciones=[],
+            estadisticas=Estadistica(
+                ataque=resultado.estadisticas.ataque,
+                defensa=resultado.estadisticas.defensa,
+                ataque_especial=resultado.estadisticas.ataque_especial,
+                defensa_especial=resultado.estadisticas.defensa_especial,
+                puntos_de_golpe=resultado.estadisticas.puntos_de_golpe,
+                velocidad=resultado.estadisticas.velocidad,
+            ),
+            movimientos_huevo=[],
+            movimientos_maquina=[],
+            movimientos_nivel=[],
         )
 
     def lista_pokemons_tabla(self, session: Session) -> list[PokemonReducido]:
