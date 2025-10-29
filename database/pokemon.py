@@ -2,6 +2,7 @@ from models.pokemon import Pokemon, PokemonReducido, PokemonEvolucion
 from models.tablas import Pokemon as PokemonTabla
 from models.tipo import Tipo, TipoPokemon
 from models.estadisticas import Estadistica
+from models.movimiento import MovimientoReducido
 from sqlmodel import Session, select
 from sqlalchemy.orm import selectinload
 
@@ -21,55 +22,113 @@ class DBPokemons:
         query = (
             select(PokemonTabla)
             .where(PokemonTabla.pokemon_id == id)
-            .options(selectinload(PokemonTabla.estadisticas))
-            .options(selectinload(PokemonTabla.tipos))
-            .options(selectinload(PokemonTabla.evoluciones))
+            .options(selectinload(PokemonTabla.estadisticas))  # type: ignore
+            .options(selectinload(PokemonTabla.tipos))  # type: ignore
+            .options(selectinload(PokemonTabla.evoluciones))  # type: ignore
+            .options(selectinload(PokemonTabla.movimientos))  # type: ignore
         )
         resultado = session.exec(query).first()
 
         tipos_del_pokemon = []
-        for tipo in resultado.tipos:
-            tipos_del_pokemon.append(
-                TipoPokemon(
-                    id=tipo.tipo_1.tipo_id, nombre=tipo.tipo_1.nombre, debilidad=[]
-                )
-            )
-            if tipo.tipo_2:
+        if resultado:
+            for tipo in resultado.tipos:
                 tipos_del_pokemon.append(
                     TipoPokemon(
-                        id=tipo.tipo_2.tipo_id, nombre=tipo.tipo_2.nombre, debilidad=[]
+                        id=tipo.tipo_1.tipo_id, nombre=tipo.tipo_1.nombre, debilidad=[]
                     )
                 )
-        evoluciones_pokemon = []
-        for evolucion in resultado.evoluciones:
-            evoluciones_pokemon.append(
-                PokemonEvolucion(
-                    id=evolucion.pokemon_id,
-                    imagen=evolucion.pokemon_imagen,
-                    nombre=evolucion.pokemon_nombre,
+                if tipo.tipo_2:
+                    tipos_del_pokemon.append(
+                        TipoPokemon(
+                            id=tipo.tipo_2.tipo_id,
+                            nombre=tipo.tipo_2.nombre,
+                            debilidad=[],
+                        )
+                    )
+            evoluciones_pokemon = []
+            for evolucion in resultado.evoluciones:
+                evoluciones_pokemon.append(
+                    PokemonEvolucion(
+                        id=evolucion.pokemon_id,
+                        imagen=evolucion.pokemon_imagen,
+                        nombre=evolucion.pokemon_nombre,
+                    )
                 )
+            pokemon_huevo = []
+            pokemon_nivel = []
+            pokemon_maquina = []
+            for movimiento in resultado.movimientos:
+                if movimiento.method_id == 2:
+                    pokemon_huevo.append(
+                        MovimientoReducido(
+                            id=movimiento.movimiento.move_id,
+                            nombre=movimiento.movimiento.nombre,
+                            tipo=Tipo(
+                                id=movimiento.movimiento.tipo.tipo_id,
+                                nombre=movimiento.movimiento.tipo.nombre,
+                            ),
+                            categoria=movimiento.movimiento.categoria,
+                            potencia=movimiento.movimiento.potencia,
+                            precision=movimiento.movimiento.precision,
+                            usos=movimiento.movimiento.usos,
+                            efecto=movimiento.movimiento.efecto,
+                        )
+                    )
+                if movimiento.method_id == 4:
+                    pokemon_maquina.append(
+                        MovimientoReducido(
+                            id=movimiento.movimiento.move_id,
+                            nombre=movimiento.movimiento.nombre,
+                            tipo=Tipo(
+                                id=movimiento.movimiento.tipo.tipo_id,
+                                nombre=movimiento.movimiento.tipo.nombre,
+                            ),
+                            categoria=movimiento.movimiento.categoria,
+                            potencia=movimiento.movimiento.potencia,
+                            precision=movimiento.movimiento.precision,
+                            usos=movimiento.movimiento.usos,
+                            efecto=movimiento.movimiento.efecto,
+                        )
+                    )
+                if movimiento.method_id == 1:
+                    pokemon_nivel.append(
+                        MovimientoReducido(
+                            id=movimiento.movimiento.move_id,
+                            nombre=movimiento.movimiento.nombre,
+                            tipo=Tipo(
+                                id=movimiento.movimiento.tipo.tipo_id,
+                                nombre=movimiento.movimiento.tipo.nombre,
+                            ),
+                            categoria=movimiento.movimiento.categoria,
+                            potencia=movimiento.movimiento.potencia,
+                            precision=movimiento.movimiento.precision,
+                            usos=movimiento.movimiento.usos,
+                            efecto=movimiento.movimiento.efecto,
+                        )
+                    )
+
+            return Pokemon(
+                id=resultado.pokemon_id,
+                nombre=resultado.pokemon_nombre,
+                imagen=resultado.pokemon_imagen,
+                altura=resultado.pokemon_altura,
+                peso=resultado.pokemon_peso,
+                tipos=tipos_del_pokemon,
+                evoluciones=evoluciones_pokemon,
+                estadisticas=Estadistica(
+                    ataque=resultado.estadisticas.ataque,
+                    defensa=resultado.estadisticas.defensa,
+                    ataque_especial=resultado.estadisticas.ataque_especial,
+                    defensa_especial=resultado.estadisticas.defensa_especial,
+                    puntos_de_golpe=resultado.estadisticas.puntos_de_golpe,
+                    velocidad=resultado.estadisticas.velocidad,
+                ),
+                movimientos_huevo=pokemon_huevo,
+                movimientos_maquina=pokemon_maquina,
+                movimientos_nivel=pokemon_nivel,
             )
-        if resultado is None:
-            return None
-        return Pokemon(
-            id=resultado.pokemon_id,
-            nombre=resultado.pokemon_nombre,
-            imagen=resultado.pokemon_imagen,
-            altura=resultado.pokemon_altura,
-            peso=resultado.pokemon_peso,
-            tipos=tipos_del_pokemon,
-            evoluciones=evoluciones_pokemon,
-            estadisticas=Estadistica(
-                ataque=resultado.estadisticas.ataque,
-                defensa=resultado.estadisticas.defensa,
-                ataque_especial=resultado.estadisticas.ataque_especial,
-                defensa_especial=resultado.estadisticas.defensa_especial,
-                puntos_de_golpe=resultado.estadisticas.puntos_de_golpe,
-                velocidad=resultado.estadisticas.velocidad,
-            ),
-            movimientos_huevo=[],
-            movimientos_maquina=[],
-            movimientos_nivel=[],
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Pokemon no encontrado"
         )
 
     def lista_pokemons_tabla(self, session: Session) -> list[PokemonReducido]:
