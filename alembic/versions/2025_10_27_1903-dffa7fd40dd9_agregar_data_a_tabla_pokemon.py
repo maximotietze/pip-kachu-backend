@@ -30,21 +30,21 @@ def upgrade() -> None:
         for pokemon in pokemons_csv:
             pokemons.append(
                 {
-                    "pokemon_id": int(pokemon["id"]),
-                    "pokemon_nombre": pokemon["identifier"],
-                    "pokemon_imagen": f"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{int(pokemon["id"])}.png",
-                    "pokemon_altura": int(pokemon["height"]) / 10,
-                    "pokemon_peso": int(pokemon["weight"]) / 10,
+                    "id": int(pokemon["id"]),
+                    "nombre": pokemon["identifier"],
+                    "imagen": f"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{int(pokemon["id"])}.png",
+                    "altura": int(pokemon["height"]) / 10,
+                    "peso": int(pokemon["weight"]) / 10,
                 }
             )
 
     pokemon_table = sq.table(
         "pokemon",
-        sq.Column("pokemon_id", sq.Integer, primary_key=True),
-        sq.Column("pokemon_nombre", sq.Text, nullable=False),
-        sq.Column("pokemon_imagen", sq.Text, nullable=False),
-        sq.Column("pokemon_altura", sq.Float, nullable=False),
-        sq.Column("pokemon_peso", sq.Float, nullable=False),
+        sq.Column("id", sq.Integer, primary_key=True),
+        sq.Column("nombre", sq.Text, nullable=False),
+        sq.Column("imagen", sq.Text, nullable=False),
+        sq.Column("altura", sq.Float, nullable=False),
+        sq.Column("peso", sq.Float, nullable=False),
     )
 
     op.bulk_insert(pokemon_table, pokemons)

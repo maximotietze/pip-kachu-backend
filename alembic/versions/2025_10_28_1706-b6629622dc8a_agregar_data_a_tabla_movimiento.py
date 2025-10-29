@@ -95,7 +95,7 @@ def upgrade() -> None:
                     if efecto["move_effect_id"] == efecto_id:
                         movimiento_efecto = efecto["short_effect"]
             formato = {
-                "move_id": movimiento_id,
+                "id": movimiento_id,
                 "nombre": movimiento_nombre,
                 "tipo_id": movimiento_tipo,
                 "categoria": movimiento_categoria,
@@ -107,7 +107,7 @@ def upgrade() -> None:
             movimientos.append(formato)
     movimiento_table = sq.table(
         "movimiento",
-        sq.Column("move_id", sq.Integer, primary_key=True),
+        sq.Column("id", sq.Integer, primary_key=True),
         sq.Column("nombre", sq.Text, nullable=False),
         sq.Column("tipo_id", sq.Integer, nullable=False),
         sq.Column("categoria", sq.Text, nullable=False),

@@ -24,8 +24,8 @@ def upgrade() -> None:
         "debilidad",
         sa.Column("tipo_id", sa.Integer, primary_key=True),
         sa.Column("tipo_debilidad_id", sa.Integer, primary_key=True),
-        sa.ForeignKeyConstraint(["tipo_id"], ["tipo.tipo_id"]),
-        sa.ForeignKeyConstraint(["tipo_debilidad_id"], ["tipo.tipo_id"]),
+        sa.ForeignKeyConstraint(["tipo_id"], ["tipo.id"]),
+        sa.ForeignKeyConstraint(["tipo_debilidad_id"], ["tipo.id"]),
     )
 
 
