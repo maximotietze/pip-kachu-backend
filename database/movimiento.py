@@ -2,6 +2,7 @@ from models.movimiento import (
     Movimiento,
     MovimientoReducido,
     PokemonMovimiento,
+    FiltroMovimiento,
 )
 from models.tipo import Tipo
 from models.tablas import Movimiento as MovimientoTabla
@@ -85,3 +86,44 @@ class DBMovimientos:
                     )
                 )
         return lista_movimientos
+
+    def filtrar_movimientos(
+        self, session: Session, filtros: FiltroMovimiento
+    ) -> list[MovimientoReducido]:
+        query = self.__build_list_query(filtros)
+        movimientos = session.exec(query).all()
+
+        lista_movimientos: list[MovimientoReducido] = []
+        for movimiento in movimientos:
+            if movimiento.tipo:
+                lista_movimientos.append(
+                    MovimientoReducido(
+                        id=movimiento.id,
+                        nombre=movimiento.nombre,
+                        tipo=Tipo(id=movimiento.tipo.id, nombre=movimiento.tipo.nombre),
+                        categoria=movimiento.categoria,
+                        potencia=movimiento.potencia,
+                        precision=movimiento.precision,
+                        usos=movimiento.usos,
+                        efecto=movimiento.efecto,
+                    )
+                )
+        return lista_movimientos
+
+    def __build_list_query(self, filtros: FiltroMovimiento):
+        query = select(MovimientoTabla).options(selectinload(MovimientoTabla.tipo))  # type: ignore
+
+        if filtros:
+            data = filtros.model_dump(exclude_none=True)
+
+            # Filtro por nombre parcial
+            if "nombre_parcial" in data:
+                nombre = data["nombre_parcial"]
+                query = query.where(MovimientoTabla.nombre.like(f"%{nombre}%"))  # type: ignore
+
+            # Filtro por tipo
+            if "tipo" in data:
+                tipo_id = data["tipo"]
+                query = query.where(MovimientoTabla.tipo_id == tipo_id)
+
+        return query

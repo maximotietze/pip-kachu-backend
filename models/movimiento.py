@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from models.tipo import Tipo
+from sqlmodel import SQLModel
 
 # Clases relacionadas con los movimientos de un pokemon y integrante
 
@@ -39,3 +40,8 @@ class MovimientoReducido(BaseModel):
 
 class AgregarMovimiento(BaseModel):
     id_movimiento: int
+
+
+class FiltroMovimiento(SQLModel):
+    tipo: int | None = None
+    nombre_parcial: str | None = None
