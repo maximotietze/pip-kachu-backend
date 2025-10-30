@@ -1,5 +1,9 @@
-from models.pokemon import Pokemon, PokemonReducido, PokemonEvolucion
-from models.tablas import Pokemon as PokemonTabla
+from models.pokemon import Pokemon, PokemonReducido, PokemonEvolucion, FiltroPokemon
+from models.tablas import (
+    Pokemon as PokemonTabla,
+    Estadistica as EstadisticaTabla,
+    PokemonTipo,
+)
 from models.tipo import Tipo, TipoPokemon
 from models.estadisticas import Estadistica
 from models.movimiento import MovimientoReducido
@@ -159,26 +163,64 @@ class DBPokemons:
             )
         return lista_pokemons
 
-    # Funcion que filtra los pokemons por tipo y/o nombre parcial
     def filtrar_pokemons(
-        self, tipo: int | None = None, nombre_parcial: str | None = None
+        self, session: Session, filtros: FiltroPokemon
     ) -> list[PokemonReducido]:
-        # Si no se pasa ningun filtro, devuelve todos los pokemons
-        lista_pokemon = self.lista_pokemon_reducido()  # type: ignore
-        # Filtro por tipo
-        if tipo is not None:
-            filtrados = []
-            for pokemon in lista_pokemon:
-                for pokemon_tipo in pokemon.tipos:
-                    if tipo == pokemon_tipo.id:
-                        filtrados.append(pokemon)
-            lista_pokemon = filtrados
-        # Filtro por nombre parcial
-        if nombre_parcial is not None:
-            filtrados = []
-            for pokemon in lista_pokemon:
-                if nombre_parcial.lower() in pokemon.nombre.lower():
-                    filtrados.append(pokemon)
-            lista_pokemon = filtrados
+        query = self.__build_list_query(filtros)
+        pokemons = session.exec(query).all()
 
-        return lista_pokemon
+        lista_pokemons: list[PokemonReducido] = []
+
+        for pokemon in pokemons:
+            tipos_lista: list[Tipo] = []
+            for tipo_rel in pokemon.tipos:
+                tipos_lista.append(
+                    Tipo(id=tipo_rel.tipo_1.id, nombre=tipo_rel.tipo_1.nombre)
+                )
+                if tipo_rel.tipo_2:
+                    tipos_lista.append(
+                        Tipo(id=tipo_rel.tipo_2.id, nombre=tipo_rel.tipo_2.nombre)
+                    )
+
+            lista_pokemons.append(
+                PokemonReducido(
+                    id=pokemon.id,
+                    nombre=pokemon.nombre,
+                    imagen=pokemon.imagen,
+                    tipos=tipos_lista,
+                )
+            )
+
+        return lista_pokemons
+
+    def __build_list_query(self, filtros: FiltroPokemon):
+        query = select(PokemonTabla).options(selectinload(PokemonTabla.tipos))  # type: ignore
+
+        if filtros:
+            data = filtros.model_dump(exclude_none=True)
+
+            if "nombre_parcial" in data:
+                nombre = data["nombre_parcial"]
+                query = query.where(PokemonTabla.nombre.like(f"%{nombre}%"))  # type: ignore
+
+            if "tipo" in data:
+                tipo_id = data["tipo"]
+                query = query.join(PokemonTipo).where(
+                    (PokemonTipo.tipo_id_1 == tipo_id)
+                    | (PokemonTipo.tipo_id_2 == tipo_id)
+                )
+
+            if "min_stat" in data:
+                minimo = data["min_stat"]
+                total_stats = (
+                    EstadisticaTabla.ataque
+                    + EstadisticaTabla.defensa
+                    + EstadisticaTabla.ataque_especial
+                    + EstadisticaTabla.defensa_especial
+                    + EstadisticaTabla.puntos_de_golpe
+                    + EstadisticaTabla.velocidad
+                )
+                query = query.join(
+                    EstadisticaTabla, EstadisticaTabla.pokemon_id == PokemonTabla.id  # type: ignore
+                ).where(total_stats >= minimo)
+        return query
