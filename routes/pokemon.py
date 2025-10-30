@@ -1,7 +1,8 @@
-from models.pokemon import Pokemon, PokemonReducido
+from models.pokemon import Pokemon, PokemonReducido, FiltroPokemon
 from models.error import Error
+from typing import Annotated
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, status, Query
 
 from dependencies.dependencies import DBPokemonsDep
 from dependencies.sqlmodel import SessionDep
@@ -16,16 +17,12 @@ def mostrar_pokemon(db: DBPokemonsDep, id: int, session: SessionDep) -> Pokemon:
 
 
 @router.get("")
-def listar_pokemons(db: DBPokemonsDep, session: SessionDep) -> list[PokemonReducido]:
-    return db.lista_pokemons(session)
-
-
-# Router para listar todos los pokemons o filtrar por tipo y/o nombre parcial
-@router.get("dasdasdas")
-def filtrar_pokemon(
-    db: DBPokemonsDep, tipo: int | None = None, nombre_parcial: str | None = None
+def listar_pokemons(
+    session: SessionDep, db: DBPokemonsDep, filtros: Annotated[FiltroPokemon, Query()]
 ) -> list[PokemonReducido]:
-    if tipo is None and nombre_parcial is None:
-        return db.lista_pokemons_reducido()  # type: ignore
-    else:
-        return db.filtrar_pokemons(tipo=tipo, nombre_parcial=nombre_parcial)
+
+    filtro = filtros.model_dump(exclude_none=True)
+
+    if not filtro:
+        return db.lista_pokemons(session)
+    return db.filtrar_pokemons(session, filtros)
