@@ -6,6 +6,8 @@ from models.movimiento import Movimiento, PokemonMovimiento
 from models.tipo import Tipo
 
 from fastapi import HTTPException
+from sqlmodel import Session
+
 
 # Tipos de prueba
 tipo_normal = Tipo(id=1, nombre="Normal")
@@ -66,34 +68,29 @@ puño_cometido = Movimiento(
 )
 
 
-# Fixture para la base de datos de movimientos
 @pytest.fixture
 def db():
     return DBMovimientos()
 
 
 class TestDBMovimientos:
-    # Test para verificar que la lista de movimientos está vacía inicialmente
-    def test_lista_vacia(self, db):
-        assert db.lista_movimientos_reducido() == []
+    def test_lista_vacia(self, session: Session, db: DBMovimientos):
+        assert db.lista_movimientos_reducido(session) == []
 
-    # Test para cargar movimientos y buscar uno por id
-    def test_cargar_y_buscar_movimiento(self, db):
-        db.cargar_movimientos([perforador])
-        mov = db.buscar_movimiento(32)
+    def test_cargar_y_buscar_movimiento(self, session: Session, db: DBMovimientos):
+        db.cargar_movimientos(session, [perforador])
+        mov = db.buscar_movimiento(session, 32)
         assert mov.nombre == "Perforador"
         assert mov.efecto == "Causes a one-hit KO."
 
-    # Test para buscar un movimiento inexistente y verificar que lanza una excepción
-    def test_buscar_inexistente(self, db):
-        db.cargar_movimientos([perforador])
+    def test_buscar_inexistente(self, session: Session, db: DBMovimientos):
+        db.cargar_movimientos(session, [perforador])
         with pytest.raises(HTTPException, match="Movimiento no encontrado"):
-            db.buscar_movimiento(99)
+            db.buscar_movimiento(session, 99)
 
-    # Test para listar movimientos en su versión reducida
-    def test_lista_movimientos_reducido(self, db):
-        db.cargar_movimientos([perforador])
-        lista = db.lista_movimientos_reducido()
+    def test_lista_movimientos_reducido(self, session: Session, db: DBMovimientos):
+        db.cargar_movimientos(session, [perforador])
+        lista = db.lista_movimientos_reducido(session)
         assert len(lista) == 1
         reducido = lista[0]
         assert reducido.id == 32
@@ -105,20 +102,18 @@ class TestDBMovimientos:
         assert reducido.usos == 5
         assert reducido.efecto == "Causes a one-hit KO."
 
-    # Test para listar varios movimientos
-    def test_lista_varios_movimientos(self, db):
-        db.cargar_movimientos([perforador, puño_cometido])
-        lista = db.lista_movimientos_reducido()
+    def test_lista_varios_movimientos(self, session: Session, db: DBMovimientos):
+        db.cargar_movimientos(session, [perforador, puño_cometido])
+        lista = db.lista_movimientos_reducido(session)
         assert len(lista) == 2
         assert lista[0].nombre == "Perforador"
         assert lista[0].efecto == "Causes a one-hit KO."
         assert lista[1].nombre == "Puño Cometido"
         assert lista[1].efecto == "Regular damage with no additional effect."
 
-    # Test para verificar los pokémon asociados a un movimiento
-    def test_pokemon_asociados(self, db):
-        db.cargar_movimientos([perforador])
-        mov = db.buscar_movimiento(32)
+    def test_pokemon_asociados(self, session: Session, db: DBMovimientos):
+        db.cargar_movimientos(session, [perforador])
+        mov = db.buscar_movimiento(session, 32)
         assert mov.pokemon_por_huevo[0].nombre == "nidoran-m"
         assert mov.pokemon_por_nivel[0].nombre == "nidorino"
         assert mov.pokemon_por_maquina[0].nombre == "nidorina"
