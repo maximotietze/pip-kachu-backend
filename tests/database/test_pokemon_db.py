@@ -13,7 +13,7 @@ from models.tablas import (
     PokemonMovimiento,
     Debilidad,
 )
-from models.pokemon import PokemonReducido, FiltroPokemon
+from models.pokemon import FiltroPokemon
 
 
 # Fixture de DB
@@ -253,3 +253,141 @@ class TestDBPokemons:
         filtro_no_encontrado = FiltroPokemon(tipo=99, nombre_parcial="zz")
         filtrados = db.filtrar_pokemons(session, filtro_no_encontrado)
         assert filtrados == []
+
+    def test_filtrar_por_min_stat(self, session: Session, db: DBPokemons):
+        tipo_veneno = Tipo(id=4, nombre="Veneno")
+        tipo_normal = Tipo(id=1, nombre="Normal")
+
+        # Pokemon con stats bajas (total = 365)
+        nidorina = PokemonTabla(
+            id=30,
+            nombre="nidorina",
+            imagen="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/30.png",
+            altura=0.8,
+            peso=20.0,
+        )
+        nidorina_tipo = PokemonTipo(pokemon_id=30, tipo_id_1=4, tipo_id_2=None)
+        estadisticas_nidorina = Estadistica(
+            pokemon_id=30,
+            ataque=62,
+            defensa=67,
+            ataque_especial=55,
+            defensa_especial=55,
+            puntos_de_golpe=70,
+            velocidad=56,
+        )
+
+        # Pokemon con stats altas (total = 505)
+        nidoqueen = PokemonTabla(
+            id=31,
+            nombre="nidoqueen",
+            imagen="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/31.png",
+            altura=1.3,
+            peso=60.0,
+        )
+        nidoqueen_tipo = PokemonTipo(pokemon_id=31, tipo_id_1=4, tipo_id_2=5)
+        estadisticas_nidoqueen = Estadistica(
+            pokemon_id=31,
+            ataque=92,
+            defensa=87,
+            ataque_especial=75,
+            defensa_especial=85,
+            puntos_de_golpe=90,
+            velocidad=76,
+        )
+
+        session.add(tipo_veneno)
+        session.add(tipo_normal)
+        session.commit()
+
+        session.add(nidorina)
+        session.add(nidoqueen)
+        session.commit()
+
+        session.add(nidorina_tipo)
+        session.add(nidoqueen_tipo)
+        session.commit()
+
+        session.add(estadisticas_nidorina)
+        session.add(estadisticas_nidoqueen)
+        session.commit()
+
+        # Filtrar con min_stat = 400
+        filtro_min_stat = FiltroPokemon(min_stat=400)
+        filtrados = db.filtrar_pokemons(session, filtro_min_stat)
+
+        assert len(filtrados) == 1
+        assert filtrados[0].id == 31
+        assert filtrados[0].nombre == "nidoqueen"
+
+        # Filtrar con min_stat
+        filtro_min_stat_bajo = FiltroPokemon(min_stat=300)
+        filtrados_bajo = db.filtrar_pokemons(session, filtro_min_stat_bajo)
+
+        assert len(filtrados_bajo) == 2
+
+    def test_filtrar_por_tipo_y_min_stat(self, session: Session, db: DBPokemons):
+        tipo_veneno = Tipo(id=4, nombre="Veneno")
+        tipo_tierra = Tipo(id=5, nombre="Tierra")
+
+        # Pokemon veneno con stats bajas (total = 365)
+        nidorina = PokemonTabla(
+            id=30,
+            nombre="nidorina",
+            imagen="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/30.png",
+            altura=0.8,
+            peso=20.0,
+        )
+        nidorina_tipo = PokemonTipo(pokemon_id=30, tipo_id_1=4, tipo_id_2=None)
+        estadisticas_nidorina = Estadistica(
+            pokemon_id=30,
+            ataque=62,
+            defensa=67,
+            ataque_especial=55,
+            defensa_especial=55,
+            puntos_de_golpe=70,
+            velocidad=56,
+        )
+
+        # Pokemon veneno/tierra con stats altas (total = 505)
+        nidoqueen = PokemonTabla(
+            id=31,
+            nombre="nidoqueen",
+            imagen="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/31.png",
+            altura=1.3,
+            peso=60.0,
+        )
+        nidoqueen_tipo = PokemonTipo(pokemon_id=31, tipo_id_1=4, tipo_id_2=5)
+        estadisticas_nidoqueen = Estadistica(
+            pokemon_id=31,
+            ataque=92,
+            defensa=87,
+            ataque_especial=75,
+            defensa_especial=85,
+            puntos_de_golpe=90,
+            velocidad=76,
+        )
+
+        session.add(tipo_veneno)
+        session.add(tipo_tierra)
+        session.commit()
+
+        session.add(nidorina)
+        session.add(nidoqueen)
+        session.commit()
+
+        session.add(nidorina_tipo)
+        session.add(nidoqueen_tipo)
+        session.commit()
+
+        session.add(estadisticas_nidorina)
+        session.add(estadisticas_nidoqueen)
+        session.commit()
+
+        # Filtrar por tipo veneno y min_stat = 400
+        filtro_combinado = FiltroPokemon(tipo=4, min_stat=400)
+        filtrados = db.filtrar_pokemons(session, filtro_combinado)
+
+        assert len(filtrados) == 1
+        assert filtrados[0].id == 31
+        assert filtrados[0].nombre == "nidoqueen"

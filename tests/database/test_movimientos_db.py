@@ -36,7 +36,7 @@ class TestDBMovimientos:
             efecto="Inflicts regular damage with no additional effect.",
         )
 
-        # Agregar datos mínimos
+        # Datos mínimos
         session.add(tipo_normal)
         session.add(movimiento_arañazo)
         session.commit()
@@ -90,15 +90,15 @@ class TestDBMovimientos:
             efecto="Inflicts regular damage with no additional effect.",
         )
 
-        # Movimiento aprendido por nivel (method_id=1)
+        # Movimiento aprendido por nivel
         nidorina_movimiento_nivel = PokemonMovimiento(
             pokemon_id=30, move_id=10, method_id=1
         )
-        # Movimiento aprendido por huevo (method_id=2)
+        # Movimiento aprendido por huevo
         pikachu_movimiento_huevo = PokemonMovimiento(
             pokemon_id=25, move_id=10, method_id=2
         )
-        # Movimiento aprendido por máquina (method_id=4)
+        # Movimiento aprendido por máquina
         bulbasaur_movimiento_maquina = PokemonMovimiento(
             pokemon_id=1, move_id=10, method_id=4
         )
