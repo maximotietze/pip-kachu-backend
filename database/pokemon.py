@@ -38,7 +38,6 @@ class DBPokemons:
             .options(selectinload(PokemonTabla.movimientos))  # type: ignore
         )
         resultado = session.exec(query).first()
-        resultado = session.exec(query).first()
 
         tipos_del_pokemon = []
         if resultado:
