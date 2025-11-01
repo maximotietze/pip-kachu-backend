@@ -141,8 +141,10 @@ class DBPokemons:
             status_code=status.HTTP_404_NOT_FOUND, detail="Pokemon no encontrado"
         )
 
-    def lista_pokemons(self, session: Session) -> list[PokemonReducido]:
-        query = select(PokemonTabla).options(selectinload(PokemonTabla.tipos))  # type: ignore
+    def lista_pokemons(
+        self, session: Session, filtros: FiltroPokemon
+    ) -> list[PokemonReducido]:
+        query = select(PokemonTabla).options(selectinload(PokemonTabla.tipos)).limit(filtros.limit).offset(filtros.offset)  # type: ignore
         pokemons = session.exec(query).all()
         lista_pokemons: list[PokemonReducido] = []
         for pokemon in pokemons:
@@ -168,6 +170,9 @@ class DBPokemons:
     ) -> list[PokemonReducido]:
         query = self.__build_list_query(filtros)
         pokemons = session.exec(query).all()
+
+        if not pokemons:
+            raise HTTPException(status_code=404, detail="No se encontraron Pokémon")
 
         lista_pokemons: list[PokemonReducido] = []
 
@@ -197,7 +202,7 @@ class DBPokemons:
         query = select(PokemonTabla).options(selectinload(PokemonTabla.tipos))  # type: ignore
 
         if filtros:
-            data = filtros.model_dump(exclude_none=True)
+            data = filtros.model_dump(exclude={"limit", "offset"}, exclude_none=True)
 
             if "nombre_parcial" in data:
                 nombre = data["nombre_parcial"]
@@ -223,4 +228,6 @@ class DBPokemons:
                 query = query.join(
                     EstadisticaTabla, EstadisticaTabla.pokemon_id == PokemonTabla.id  # type: ignore
                 ).where(total_stats >= minimo)
+
+        query = query.limit(filtros.limit).offset(filtros.offset)
         return query
