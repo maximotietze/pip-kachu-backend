@@ -10,6 +10,8 @@ from dependencies.dependencies import get_database_movimientos
 
 from models.movimiento import Movimiento, MovimientoReducido, PokemonMovimiento
 from models.tipo import Tipo
+from models.movimiento import FiltroMovimiento
+from tests.mock_utils import mock_session
 
 
 # Fixtures
@@ -102,7 +104,7 @@ puño_cometido = Movimiento(
 
 # Test que lista movimientos
 def test_list_movimientos(client):
-    mock_db.lista_movimientos_reducido.return_value = [
+    mock_db.lista_movimientos.return_value = [
         perforador_reducido,
         puño_cometido_reducido,
     ]
@@ -112,6 +114,9 @@ def test_list_movimientos(client):
     assert len(content) == 2
     assert content[0]["nombre"] == "Perforador"
     assert content[1]["nombre"] == "Puño Cometido"
+    mock_db.lista_movimientos.assert_called_once_with(
+        mock_session, FiltroMovimiento(limit=50, offset=0)
+    )
 
 
 # Test que muestra un movimiento por id
@@ -125,6 +130,7 @@ def test_show_movimiento(client):
     assert content["pokemon_por_huevo"][0]["nombre"] == "nidoran-m"
     assert content["pokemon_por_nivel"][0]["nombre"] == "nidorino"
     assert content["pokemon_por_maquina"][0]["nombre"] == "nidorina"
+    mock_db.buscar_movimiento.assert_called_once_with(mock_session, 32)
 
 
 # Test que muestra si el movimiento por id no existe
@@ -137,3 +143,60 @@ def test_show_movimiento_error(client):
     assert response.status_code == 404
     content = response.json()
     assert content["detail"] == "Movimiento no encontrado"
+    mock_db.buscar_movimiento.assert_called_with(mock_session, 999)
+
+
+def test_filtrar_movimientos(client):
+    mock_db.filtrar_movimientos.return_value = [perforador_reducido]
+    response = client.get("/api/movimientos?tipo=1")
+    assert response.status_code == 200
+    content = response.json()
+    assert len(content) == 1
+    assert content[0]["id"] == 32
+    mock_db.filtrar_movimientos.assert_called_once_with(
+        mock_session, FiltroMovimiento(tipo=1, limit=50, offset=0)
+    )
+
+
+def test_filtrar_movimientos_nombre_parcial(client):
+    mock_db.filtrar_movimientos.return_value = [puño_cometido_reducido]
+    response = client.get("/api/movimientos?nombre_parcial=Puño")
+    assert response.status_code == 200
+    content = response.json()
+    assert len(content) == 1
+    assert content[0]["nombre"] == "Puño Cometido"
+    mock_db.filtrar_movimientos.assert_called_with(
+        mock_session, FiltroMovimiento(nombre_parcial="Puño", limit=50, offset=0)
+    )
+
+
+def test_filtrar_movimientos_tipo_y_nombre(client):
+    mock_db.filtrar_movimientos.return_value = [puño_cometido_reducido]
+    response = client.get("/api/movimientos?tipo=2&nombre_parcial=Puño")
+    assert response.status_code == 200
+    content = response.json()
+    assert len(content) == 1
+    assert content[0]["id"] == 33
+    mock_db.filtrar_movimientos.assert_called_with(
+        mock_session,
+        FiltroMovimiento(tipo=2, nombre_parcial="Puño", limit=50, offset=0),
+    )
+
+
+def test_filtrar_movimientos_no_encontrado(client):
+    mock_db.filtrar_movimientos.return_value = []
+    response = client.get(
+        "/api/movimientos?tipo=9000&nombre_parcial=UN NIÑO FLOTO SOBRE MI Y VOLO UN AUTO CON SU RAYO LASER"
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert len(content) == 0
+    mock_db.filtrar_movimientos.assert_called_with(
+        mock_session,
+        FiltroMovimiento(
+            tipo=9000,
+            nombre_parcial="UN NIÑO FLOTO SOBRE MI Y VOLO UN AUTO CON SU RAYO LASER",
+            limit=50,
+            offset=0,
+        ),
+    )
