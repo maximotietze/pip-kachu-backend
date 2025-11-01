@@ -27,6 +27,30 @@ class Pokemon(SQLModel, table=True):
             "secondaryjoin": "Pokemon.pokemon_id == Evolucion.id_evolucion",
         },
     )
+    integrantes: list["Integrante"] = Relationship(back_populates="pokemon")
+
+
+class Equipo(SQLModel, table=True):
+    equipo_id: int = Field(primary_key=True)
+    nombre: str
+    integrantes: list["Integrante"] = Relationship(back_populates="equipo")
+
+
+class IntegranteMovimiento(SQLModel, table=True):
+    id_movimiento: int = Field(foreign_key="movimiento.move_id", primary_key=True)
+    id_integrante: int = Field(foreign_key="integrante.id", primary_key=True)
+
+
+class Integrante(SQLModel, table=True):
+    id: int = Field(primary_key=True)
+    apodo: str
+    pokemon_id: int = Field(foreign_key="pokemon.pokemon_id")
+    equipo_id: int = Field(foreign_key="equipo.equipo_id")
+    pokemon: "Pokemon" = Relationship(back_populates="integrantes")
+    equipo: "Equipo" = Relationship(back_populates="integrantes")
+    movimientos: list["Movimiento"] = Relationship(
+        back_populates="integrantes", link_model=IntegranteMovimiento
+    )
 
 
 class Debilidad(SQLModel, table=True):
@@ -98,6 +122,9 @@ class Movimiento(SQLModel, table=True):
     efecto: str
     tipo: Tipo = Relationship(back_populates="movimientos")
     pokemons: list["PokemonMovimiento"] = Relationship(back_populates="movimiento")
+    integrantes: list["Integrante"] = Relationship(
+        back_populates="movimientos", link_model=IntegranteMovimiento
+    )
 
 
 class PokemonMovimiento(SQLModel, table=True):
