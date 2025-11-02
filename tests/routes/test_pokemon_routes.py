@@ -11,7 +11,9 @@ from models.pokemon import Pokemon, PokemonReducido
 from models.tipo import Tipo, TipoPokemon
 from models.movimiento import MovimientoReducido
 from models.estadisticas import Estadistica
-from models.pokemon import PokemonEvolucion
+from models.pokemon import PokemonEvolucion, FiltroPokemon
+from database.pokemon import DBPokemons
+from tests.mock_utils import mock_session
 
 
 # Fixtures
@@ -21,11 +23,12 @@ def client():
 
 
 # Mock de la base de datos
-mock_db = MagicMock()
+mock_db = MagicMock(DBPokemons)
 app.dependency_overrides[get_database_pokemons] = lambda: mock_db
 
 # Datos de prueba
 debilidades_veneno = [Tipo(id=5, nombre="Tierra"), Tipo(id=14, nombre="Psíquico")]
+
 
 tipo_veneno = TipoPokemon(id=4, nombre="Veneno", debilidad=debilidades_veneno)
 
@@ -90,13 +93,19 @@ nidorina_reducido = PokemonReducido(
 
 # Test que lista pokemons
 def test_list_pokemon(client):
-    mock_db.lista_pokemon_reducido.return_value = [nidorina_reducido]
+    mock_db.lista_pokemons.return_value = [nidorina_reducido]
     response = client.get("/api/pokemon/")
     assert response.status_code == 200
     content = response.json()
     assert len(content) == 1
     assert content[0]["id"] == 30
     assert content[0]["nombre"] == "nidorina"
+    mock_db.lista_pokemons.assert_called_once_with(
+        mock_session,
+        FiltroPokemon(
+            tipo=None, nombre_parcial=None, min_stat=None, limit=50, offset=0
+        ),
+    )
 
 
 # Test que obtiene un pokemon por id
@@ -107,6 +116,7 @@ def test_obtener_pokemon_por_id(client):
     content = response.json()
     assert content["id"] == 30
     assert content["nombre"] == "nidorina"
+    mock_db.buscar_pokemon.assert_called_with(mock_session, 30)
 
 
 # Test para cuando un pokemon no existe
@@ -119,6 +129,7 @@ def test_obtener_pokemon_por_id_error(client):
     assert response.status_code == 404
     content = response.json()
     assert content["detail"] == "Pokémon no encontrado"
+    mock_db.buscar_pokemon.assert_called_with(mock_session, 999)
 
 
 # Tests para filtrar pokemons por tipo
@@ -129,6 +140,9 @@ def test_filtrar_pokemon_por_tipo(client):
     content = response.json()
     assert len(content) == 1
     assert content[0]["id"] == 30
+    mock_db.filtrar_pokemons.assert_called_with(
+        mock_session, FiltroPokemon(tipo=4, limit=50, offset=0)
+    )
 
 
 # Test para filtrar pokemons por nombre parcial
@@ -139,6 +153,9 @@ def test_filtrar_pokemon_por_nombre(client):
     content = response.json()
     assert len(content) == 1
     assert content[0]["nombre"] == "nidorina"
+    mock_db.filtrar_pokemons.assert_called_with(
+        mock_session, FiltroPokemon(nombre_parcial="nido", limit=50, offset=0)
+    )
 
 
 # Test para filtrar pokemons por tipo y nombre parcial
@@ -149,6 +166,34 @@ def test_filtrar_pokemon_por_tipo_y_nombre(client):
     content = response.json()
     assert len(content) == 1
     assert content[0]["id"] == 30
+    mock_db.filtrar_pokemons.assert_called_with(
+        mock_session, FiltroPokemon(tipo=4, nombre_parcial="nido", limit=50, offset=0)
+    )
+
+
+def test_filtrar_por_min_stat(client):
+    mock_db.filtrar_pokemons.return_value = [nidorina_reducido]
+    response = client.get("/api/pokemon?min_stat=60")
+    assert response.status_code == 200
+    content = response.json()
+    assert len(content) == 1
+    assert content[0]["id"] == 30
+    mock_db.filtrar_pokemons.assert_called_with(
+        mock_session, FiltroPokemon(min_stat=60, limit=50, offset=0)
+    )
+
+
+def test_filtrar_por_tipo_nombre_y_min_stat(client):
+    mock_db.filtrar_pokemons.return_value = [nidorina_reducido]
+    response = client.get("/api/pokemon?tipo=4&nombre_parcial=nido&min_stat=50")
+    assert response.status_code == 200
+    content = response.json()
+    assert len(content) == 1
+    assert content[0]["id"] == 30
+    mock_db.filtrar_pokemons.assert_called_with(
+        mock_session,
+        FiltroPokemon(tipo=4, nombre_parcial="nido", min_stat=50, limit=50, offset=0),
+    )
 
 
 # Test de filtrar pokemons cuando no hay coincidencias
@@ -157,7 +202,23 @@ def test_filtrar_pokemon_error(client):
         status_code=404, detail="No se encontraron Pokémon"
     )
 
-    response = client.get("/api/pokemon?tipo=999")
+    response = client.get("/api/pokemon?tipo=200000")
     assert response.status_code == 404
     content = response.json()
     assert content["detail"] == "No se encontraron Pokémon"
+    mock_db.filtrar_pokemons.assert_called_with(
+        mock_session, FiltroPokemon(tipo=200000, limit=50, offset=0)
+    )
+
+
+def test_filtrar_por_min_stat_no_encontrado(client):
+    mock_db.filtrar_pokemons.side_effect = HTTPException(
+        status_code=404, detail="No se encontraron Pokémon"
+    )
+    response = client.get("/api/pokemon?min_stat=90000000")
+    assert response.status_code == 404
+    content = response.json()
+    assert content["detail"] == "No se encontraron Pokémon"
+    mock_db.filtrar_pokemons.assert_called_with(
+        mock_session, FiltroPokemon(min_stat=90000000, limit=50, offset=0)
+    )

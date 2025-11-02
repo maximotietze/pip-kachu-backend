@@ -18,10 +18,10 @@ def listar_movimientos(
     filtros: Annotated[FiltroMovimiento, Query()],
 ) -> list[MovimientoReducido]:
 
-    filtro = filtros.model_dump(exclude_none=True)
+    filtro = filtros.model_dump(exclude={"limit", "offset"}, exclude_none=True)
 
     if not filtro:
-        return db.lista_movimientos(session)
+        return db.lista_movimientos(session, filtros)
 
     return db.filtrar_movimientos(session, filtros)
 

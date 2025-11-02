@@ -67,8 +67,10 @@ class DBMovimientos:
             status_code=status.HTTP_404_NOT_FOUND, detail="Movimiento no encontrado"
         )
 
-    def lista_movimientos(self, session: Session) -> list[MovimientoReducido]:
-        query = select(MovimientoTabla).options(selectinload(MovimientoTabla.tipo))  # type: ignore
+    def lista_movimientos(
+        self, session: Session, filtros: FiltroMovimiento
+    ) -> list[MovimientoReducido]:
+        query = select(MovimientoTabla).options(selectinload(MovimientoTabla.tipo)).limit(filtros.limit).offset(filtros.offset)  # type: ignore
         movimientos = session.exec(query).all()
         lista_movimientos: list[MovimientoReducido] = []
         for movimiento in movimientos:
@@ -92,6 +94,12 @@ class DBMovimientos:
     ) -> list[MovimientoReducido]:
         query = self.__build_list_query(filtros)
         movimientos = session.exec(query).all()
+
+        if not movimientos:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No se encontraron movimientos",
+            )
 
         lista_movimientos: list[MovimientoReducido] = []
         for movimiento in movimientos:
@@ -126,4 +134,5 @@ class DBMovimientos:
                 tipo_id = data["tipo"]
                 query = query.where(MovimientoTabla.tipo_id == tipo_id)
 
+        query = query.limit(filtros.limit).offset(filtros.offset)
         return query

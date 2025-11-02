@@ -16,13 +16,12 @@ def mostrar_pokemon(db: DBPokemonsDep, id: int, session: SessionDep) -> Pokemon:
     return db.buscar_pokemon(session, id)
 
 
-@router.get("")
+# Router para listar todos los pokemons y filtrar pokemons
+@router.get("", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
 def listar_pokemons(
     session: SessionDep, db: DBPokemonsDep, filtros: Annotated[FiltroPokemon, Query()]
 ) -> list[PokemonReducido]:
-
-    filtro = filtros.model_dump(exclude_none=True)
-
+    filtro = filtros.model_dump(exclude={"limit", "offset"}, exclude_none=True)
     if not filtro:
-        return db.lista_pokemons(session)
+        return db.lista_pokemons(session, filtros)
     return db.filtrar_pokemons(session, filtros)
