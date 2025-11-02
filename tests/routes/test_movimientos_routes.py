@@ -184,13 +184,16 @@ def test_filtrar_movimientos_tipo_y_nombre(client):
 
 
 def test_filtrar_movimientos_no_encontrado(client):
-    mock_db.filtrar_movimientos.return_value = []
+    mock_db.filtrar_movimientos.side_effect = HTTPException(
+        status_code=404, detail="No se encontraron movimientos"
+    )
+
     response = client.get(
         "/api/movimientos?tipo=9000&nombre_parcial=UN NIÑO FLOTO SOBRE MI Y VOLO UN AUTO CON SU RAYO LASER"
     )
-    assert response.status_code == 200
-    content = response.json()
-    assert len(content) == 0
+    assert response.status_code == 404
+    assert response.json() == {"detail": "No se encontraron movimientos"}
+
     mock_db.filtrar_movimientos.assert_called_with(
         mock_session,
         FiltroMovimiento(
