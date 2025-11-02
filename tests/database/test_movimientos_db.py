@@ -306,6 +306,5 @@ class TestDBMovimientos:
         filtro_no_encontrado = FiltroMovimiento(
             tipo=99, nombre_parcial="zz", limit=50, offset=0
         )
-        filtrados = db.filtrar_movimientos(session, filtro_no_encontrado)
-
-        assert filtrados == []
+        with pytest.raises(HTTPException, match="No se encontraron movimientos"):
+            db.filtrar_movimientos(session, filtro_no_encontrado)
