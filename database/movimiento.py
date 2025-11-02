@@ -95,6 +95,12 @@ class DBMovimientos:
         query = self.__build_list_query(filtros)
         movimientos = session.exec(query).all()
 
+        if not movimientos:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No se encontraron movimientos",
+            )
+
         lista_movimientos: list[MovimientoReducido] = []
         for movimiento in movimientos:
             if movimiento.tipo:

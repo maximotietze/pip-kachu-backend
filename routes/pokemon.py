@@ -17,7 +17,7 @@ def mostrar_pokemon(db: DBPokemonsDep, id: int, session: SessionDep) -> Pokemon:
 
 
 # Router para listar todos los pokemons y filtrar pokemons
-@router.get("")
+@router.get("", responses={status.HTTP_404_NOT_FOUND: {"model": Error}})
 def listar_pokemons(
     session: SessionDep, db: DBPokemonsDep, filtros: Annotated[FiltroPokemon, Query()]
 ) -> list[PokemonReducido]:
