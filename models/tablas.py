@@ -33,14 +33,14 @@ class Equipo(SQLModel, table=True):
 
 
 class IntegranteMovimiento(SQLModel, table=True):
-    id_movimiento: int = Field(foreign_key="movimiento.move_id", primary_key=True)
+    id_movimiento: int = Field(foreign_key="movimiento.id", primary_key=True)
     id_integrante: int = Field(foreign_key="integrante.id", primary_key=True)
 
 
 class Integrante(SQLModel, table=True):
     id: int = Field(primary_key=True)
     apodo: str
-    pokemon_id: int = Field(foreign_key="pokemon.pokemon_id")
+    pokemon_id: int = Field(foreign_key="pokemon.id")
     equipo_id: int = Field(foreign_key="equipo.equipo_id")
     pokemon: "Pokemon" = Relationship(back_populates="integrantes")
     equipo: "Equipo" = Relationship(back_populates="integrantes")
