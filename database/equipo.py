@@ -69,13 +69,9 @@ class DBEquipos:
             # cargo los tipos del pokemon asociado al integrante
             lista_tipos = []
             for tipo in integrante.pokemon.tipos:
-                lista_tipos.append(
-                    Tipo(id=tipo.tipo_1.id, nombre=tipo.tipo_1.nombre)
-                )
+                lista_tipos.append(Tipo(id=tipo.tipo_1.id, nombre=tipo.tipo_1.nombre))
             if tipo.tipo_2:
-                lista_tipos.append(
-                    Tipo(id=tipo.tipo_2.id, nombre=tipo.tipo_2.nombre)
-                )
+                lista_tipos.append(Tipo(id=tipo.tipo_2.id, nombre=tipo.tipo_2.nombre))
             # cargos los movimientos asociados al integrante
             listado_movimientos = []
             for movimiento in integrante.movimientos:
@@ -83,9 +79,7 @@ class DBEquipos:
                     MovimientoReducido(
                         id=movimiento.id,
                         nombre=movimiento.nombre,
-                        tipo=Tipo(
-                            id=movimiento.tipo.id, nombre=movimiento.tipo.nombre
-                        ),
+                        tipo=Tipo(id=movimiento.tipo.id, nombre=movimiento.tipo.nombre),
                         categoria=movimiento.categoria,
                         potencia=movimiento.potencia,
                         precision=movimiento.precision,
@@ -219,13 +213,9 @@ class DBEquipos:
             # cargo los tipos del pokemon asociado al integrante
             lista_tipos = []
             for tipo in integrante.pokemon.tipos:
-                lista_tipos.append(
-                    Tipo(id=tipo.tipo_1.id, nombre=tipo.tipo_1.nombre)
-                )
+                lista_tipos.append(Tipo(id=tipo.tipo_1.id, nombre=tipo.tipo_1.nombre))
             if tipo.tipo_2:
-                lista_tipos.append(
-                    Tipo(id=tipo.tipo_2.id, nombre=tipo.tipo_2.nombre)
-                )
+                lista_tipos.append(Tipo(id=tipo.tipo_2.id, nombre=tipo.tipo_2.nombre))
             # cargos los movimientos asociados al integrante
             listado_movimientos = []
             for movimiento in integrante.movimientos:
@@ -233,9 +223,7 @@ class DBEquipos:
                     MovimientoReducido(
                         id=movimiento.id,
                         nombre=movimiento.nombre,
-                        tipo=Tipo(
-                            id=movimiento.tipo.id, nombre=movimiento.tipo.nombre
-                        ),
+                        tipo=Tipo(id=movimiento.tipo.id, nombre=movimiento.tipo.nombre),
                         categoria=movimiento.categoria,
                         potencia=movimiento.potencia,
                         precision=movimiento.precision,
@@ -302,13 +290,9 @@ class DBEquipos:
             # cargo los tipos del pokemon asociado al integrante
             lista_tipos = []
             for tipo in integrante.pokemon.tipos:
-                lista_tipos.append(
-                    Tipo(id=tipo.tipo_1.id, nombre=tipo.tipo_1.nombre)
-                )
+                lista_tipos.append(Tipo(id=tipo.tipo_1.id, nombre=tipo.tipo_1.nombre))
             if tipo.tipo_2:
-                lista_tipos.append(
-                    Tipo(id=tipo.tipo_2.id, nombre=tipo.tipo_2.nombre)
-                )
+                lista_tipos.append(Tipo(id=tipo.tipo_2.id, nombre=tipo.tipo_2.nombre))
             # cargos los movimientos asociados al integrante
             listado_movimientos = []
             for movimiento in integrante.movimientos:
@@ -316,9 +300,7 @@ class DBEquipos:
                     MovimientoReducido(
                         id=movimiento.id,
                         nombre=movimiento.nombre,
-                        tipo=Tipo(
-                            id=movimiento.tipo.id, nombre=movimiento.tipo.nombre
-                        ),
+                        tipo=Tipo(id=movimiento.tipo.id, nombre=movimiento.tipo.nombre),
                         categoria=movimiento.categoria,
                         potencia=movimiento.potencia,
                         precision=movimiento.precision,
@@ -427,9 +409,7 @@ class DBEquipos:
         for tipo in resultado_pokemon.pokemon.tipos:
             lista_tipos.append(Tipo(id=tipo.tipo_1.id, nombre=tipo.tipo_1.nombre))
             if tipo.tipo_2:
-                lista_tipos.append(
-                    Tipo(id=tipo.tipo_2.id, nombre=tipo.tipo_2.nombre)
-                )
+                lista_tipos.append(Tipo(id=tipo.tipo_2.id, nombre=tipo.tipo_2.nombre))
         return IntegranteReducido(
             id=nuevo_integrante_informacion.id,
             apodo=nuevo_integrante.apodo,
@@ -671,9 +651,7 @@ class DBEquipos:
                 MovimientoReducido(
                     id=movimiento.id,
                     nombre=movimiento.nombre,
-                    tipo=Tipo(
-                        id=movimiento.tipo.id, nombre=movimiento.tipo.nombre
-                    ),
+                    tipo=Tipo(id=movimiento.tipo.id, nombre=movimiento.tipo.nombre),
                     categoria=movimiento.categoria,
                     potencia=movimiento.potencia,
                     precision=movimiento.precision,
@@ -733,9 +711,7 @@ class DBEquipos:
         for tipo in integrante.pokemon.tipos:
             lista_tipos.append(Tipo(id=tipo.tipo_1.id, nombre=tipo.tipo_1.nombre))
             if tipo.tipo_2:
-                lista_tipos.append(
-                    Tipo(id=tipo.tipo_2.id, nombre=tipo.tipo_2.nombre)
-                )
+                lista_tipos.append(Tipo(id=tipo.tipo_2.id, nombre=tipo.tipo_2.nombre))
 
         lista_movimientos: list[MovimientoReducido] = []
         for movimiento in integrante.movimientos:

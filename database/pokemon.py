@@ -25,6 +25,7 @@ class DBPokemons:
             .options(selectinload(PokemonTabla.evoluciones))  # type: ignore
             .options(selectinload(PokemonTabla.movimientos))  # type: ignore
         )
+
         pokemon = session.exec(query).first()
 
         tipos_pokemon: list[TipoPokemon] = []

@@ -35,7 +35,7 @@ def upgrade() -> None:
             if tipo["local_language_id"] == str(LENGUAJE_ID):
                 tipo_id = int(tipo["type_id"])
                 nombre = tipo["name"]
-                formato = {"tipo_id": tipo_id, "nombre": nombre}
+                formato = {"id": tipo_id, "nombre": nombre}
                 tipos.append(formato)
 
     tipo_table = sq.table(
