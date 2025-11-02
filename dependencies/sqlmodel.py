@@ -10,7 +10,7 @@ SQLITE_FILE_PATH = os.path.join(root, "database.db")
 engine = None
 
 
-def init_engine():
+def init_engine() -> None:
     global engine
     engine = create_engine(f"sqlite:///{SQLITE_FILE_PATH}", echo=True)
 

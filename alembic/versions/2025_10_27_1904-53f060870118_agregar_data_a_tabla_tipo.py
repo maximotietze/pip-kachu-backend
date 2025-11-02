@@ -40,7 +40,7 @@ def upgrade() -> None:
 
     tipo_table = sq.table(
         "tipo",
-        sq.Column("tipo_id", sq.Integer, primary_key=True),
+        sq.Column("id", sq.Integer, primary_key=True),
         sq.Column("nombre", sq.Text, nullable=False),
     )
     op.bulk_insert(tipo_table, tipos)

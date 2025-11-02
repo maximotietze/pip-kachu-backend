@@ -41,13 +41,13 @@ def upgrade() -> None:
     for pokemon in pokemon_indice:
         try:
             formato = {
-                "pokemon_id": pokemon,
+                "id": pokemon,
                 "tipo_id_1": pokemon_indice[pokemon][0]["tipo_id"],
                 "tipo_id_2": pokemon_indice[pokemon][1]["tipo_id"],
             }
         except:
             formato = {
-                "pokemon_id": pokemon,
+                "id": pokemon,
                 "tipo_id_1": pokemon_indice[pokemon][0]["tipo_id"],
                 "tipo_id_2": None,
             }

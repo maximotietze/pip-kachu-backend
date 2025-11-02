@@ -46,7 +46,7 @@ def upgrade() -> None:
             )
 
     evolucion_table = sq.table(
-        "Evolucion",
+        "evolucion",
         sq.Column("pokemon_id", sq.Integer, primary_key=True),
         sq.Column("id_evolucion", sq.Integer, nullable=True),
     )
@@ -55,4 +55,4 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.execute("DELETE FROM Evolucion")
+    op.execute("DELETE FROM evolucion")

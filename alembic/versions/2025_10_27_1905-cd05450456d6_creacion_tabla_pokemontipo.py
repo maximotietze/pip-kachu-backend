@@ -25,9 +25,9 @@ def upgrade() -> None:
         sa.Column("pokemon_id", sa.Integer, primary_key=True),
         sa.Column("tipo_id_1", sa.Integer, nullable=False),
         sa.Column("tipo_id_2", sa.Integer, nullable=True),
-        sa.ForeignKeyConstraint(["pokemon_id"], ["pokemon.pokemon_id"]),
-        sa.ForeignKeyConstraint(["tipo_id_1"], ["tipo.tipo_id"]),
-        sa.ForeignKeyConstraint(["tipo_id_2"], ["tipo.tipo_id"]),
+        sa.ForeignKeyConstraint(["pokemon_id"], ["pokemon.id"]),
+        sa.ForeignKeyConstraint(["tipo_id_1"], ["tipo.id"]),
+        sa.ForeignKeyConstraint(["tipo_id_2"], ["tipo.id"]),
     )
 
 
