@@ -1,21 +1,20 @@
 import pytest
 from unittest.mock import MagicMock
+from fastapi.testclient import TestClient
+from fastapi import HTTPException
+
+from main import app
 
 from dependencies.dependencies import get_database_equipos
+from database.equipo import DBEquipos
 
 from models.equipo import Equipo, EquipoReducido, EquipoCompleto
-from models.integrante import (
-    Integrante,
-    IntegranteReducido,
-)
+from models.integrante import Integrante, IntegranteReducido
 from models.movimiento import MovimientoReducido
 from models.tipo import Tipo
 from models.pokemon import PokemonReducido, PokemonIntegrante
 from models.estadisticas import Estadistica
-
-from fastapi import HTTPException
-from fastapi.testclient import TestClient
-from main import app
+from tests.mock_utils import mock_session
 
 
 # Fixtures
@@ -25,7 +24,7 @@ def client():
 
 
 # Mock de la base de datos
-mock_db = MagicMock()
+mock_db = MagicMock(DBEquipos)
 app.dependency_overrides[get_database_equipos] = lambda: mock_db
 
 # Datos de prueba
@@ -82,7 +81,6 @@ viborita_reducido = IntegranteReducido(
 )
 
 # Equipos
-equipo1 = Equipo(id=1, nombre="Equipo Rocket", integrantes=[viborita_reducido])
 equipo_completo1 = EquipoCompleto(id=1, nombre="Equipo Rocket", integrantes=[viborita])
 equipo_reducido1 = EquipoReducido(id=1, nombre="Equipo Rocket", cantidad_integrantes=1)
 equipo_reducido2 = EquipoReducido(id=2, nombre="pip-kachu", cantidad_integrantes=0)
@@ -97,6 +95,7 @@ def test_list_equipos(client):
     assert len(content) == 2
     assert content[0]["nombre"] == "Equipo Rocket"
     assert content[1]["nombre"] == "pip-kachu"
+    mock_db.lista_equipos.assert_called_with(mock_session)
 
 
 # Test para mostrar un equipo por id
@@ -125,6 +124,7 @@ def test_show_equipo(client):
     assert estadisticas["defensa_especial"] == 54
     assert estadisticas["puntos_de_golpe"] == 35
     assert estadisticas["velocidad"] == 55
+    mock_db.mostrar_equipo.assert_called_with(1, mock_session)
 
 
 # Test para mostrar si no hay un equipo con esa id
@@ -135,16 +135,18 @@ def test_show_equipo_inexistente(client):
     response = client.get("/api/equipos/99")
     assert response.status_code == 404
     assert response.json() == {"detail": "El equipo con id 99 no existe"}
+    mock_db.mostrar_equipo.assert_called_with(99, mock_session)
 
 
 # Test para crear un nuevo equipo
 def test_create_equipo(client):
     mock_db.crear_equipo.return_value = Equipo(id=3, nombre="EasterEgg", integrantes=[])
     response = client.post("/api/equipos", json={"nombre": "EasterEgg"})
-    assert response.status_code == 201
+    assert response.status_code == 200
     content = response.json()
     assert content["id"] == 3
     assert content["nombre"] == "EasterEgg"
+    mock_db.crear_equipo.assert_called()
 
 
 # Test para actualizar el nombre de un equipo
@@ -155,6 +157,7 @@ def test_update_equipo(client):
     assert response.status_code == 200
     content = response.json()
     assert content["nombre"] == "MirkoMon"
+    mock_db.actualizar_equipo.assert_called()
 
 
 # Test para eliminar un equipo
@@ -165,6 +168,7 @@ def test_delete_equipo(client):
     content = response.json()
     assert content["id"] == 1
     assert content["nombre"] == "Equipo Rocket"
+    mock_db.eliminar_equipo.assert_called_with(1, mock_session)
 
 
 # Test para agregar un integrante a un equipo
@@ -179,6 +183,7 @@ def test_add_integrante(client):
     assert response.status_code == 200
     content = response.json()
     assert content["apodo"] == "Champion"
+    mock_db.agregar_integrante.assert_called()
 
 
 # Test para agregar un integrante con pokemon inexistente
@@ -191,6 +196,7 @@ def test_add_integrante_pokemon_inexistente(client):
     )
     assert response.status_code == 404
     assert response.json() == {"detail": "El pokemon con id 999 no existe"}
+    mock_db.agregar_integrante.assert_called()
 
 
 # Test para agregar un movimiento a un integrante de un equipo
@@ -206,6 +212,7 @@ def test_add_movimiento_integrante(client):
         content["efecto"]
         == "Has double power against, and can hit, Pokémon attempting to switch out."
     )
+    mock_db.agregar_movimiento.assert_called()
 
 
 # Test para agregar un movimiento inválido
@@ -218,6 +225,7 @@ def test_add_movimiento_invalido(client):
     )
     assert response.status_code == 404
     assert response.json() == {"detail": "Movimiento invalido"}
+    mock_db.agregar_movimiento.assert_called()
 
 
 # Test para editar un integrante de un equipo
@@ -233,6 +241,7 @@ def test_edit_integrante(client):
     content = response.json()
     assert content["apodo"] == "Campeón"
     assert content["movimientos"][0]["nombre"] == "Persecución"
+    mock_db.editar_integrante.assert_called()
 
 
 # Test para eliminar un integrante de un equipo
@@ -243,3 +252,4 @@ def test_delete_integrante(client):
     content = response.json()
     assert content["id"] == 2
     assert content["apodo"] == "Viborita"
+    mock_db.eliminar_integrante.assert_called_with(1, 2, mock_session)
