@@ -1,9 +1,12 @@
 from models.movimiento import Movimiento, MovimientoReducido
 from models.error import Error
 from models.movimiento import FiltroMovimiento
+
 from typing import Annotated
+
 from dependencies.sqlmodel import SessionDep
 from dependencies.dependencies import DBMovimientosDep
+
 from fastapi import Query
 from fastapi import APIRouter, status
 
