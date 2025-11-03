@@ -152,7 +152,7 @@ class TestDBEquipos:
         crear_equipo = CrearEquipo(nombre="Equipo Duplicado")
         db.crear_equipo(crear_equipo, session)
 
-        with pytest.raises(HTTPException, match="Ya existe un equipo con el nombre"):
+        with pytest.raises(HTTPException, match="El equipo Equipo Duplicado ya existe"):
             db.crear_equipo(crear_equipo, session)
 
     def test_mostrar_equipo_valido(
@@ -202,7 +202,7 @@ class TestDBEquipos:
         assert encontrado.integrantes[0].pokemon.nombre == "nidorina"
 
     def test_mostrar_equipo_no_existente(self, session: Session, db: DBEquipos):
-        with pytest.raises(HTTPException, match="No existe"):
+        with pytest.raises(HTTPException, match="El equipo con id 999 no existe"):
             db.mostrar_equipo(999, session)
 
     def test_actualizar_equipo(self, session: Session, db: DBEquipos):
@@ -217,7 +217,7 @@ class TestDBEquipos:
         assert equipo_actualizado.id == 1
 
     def test_actualizar_equipo_no_existente(self, session: Session, db: DBEquipos):
-        with pytest.raises(HTTPException, match="No existe"):
+        with pytest.raises(HTTPException, match="El equipo con id 999 no existe"):
             db.actualizar_equipo(999, CrearEquipo(nombre="No Existe"), session)
 
     def test_eliminar_equipo(self, session: Session, db: DBEquipos):
@@ -230,7 +230,7 @@ class TestDBEquipos:
         assert db.lista_equipos(session) == []
 
     def test_eliminar_equipo_no_existente(self, session: Session, db: DBEquipos):
-        with pytest.raises(HTTPException, match="No existe"):
+        with pytest.raises(HTTPException, match="El equipo con id 999 no existe"):
             db.eliminar_equipo(999, session)
 
     def test_lista_varios_equipos(self, session: Session, db: DBEquipos):
@@ -307,7 +307,7 @@ class TestDBEquipos:
             db.agregar_integrante(1, nuevo_integrante, session)
 
         integrante_extra = AgregarIntegrante(id_pokemon=30, apodo="Integrante 7")
-        with pytest.raises(HTTPException, match="número máximo de integrantes"):
+        with pytest.raises(HTTPException, match="ya tiene 6 integrantes"):
             db.agregar_integrante(1, integrante_extra, session)
 
     def test_agregar_integrante_apodo_duplicado(
@@ -333,7 +333,7 @@ class TestDBEquipos:
         db.agregar_integrante(1, primer_integrante, session)
 
         segundo_integrante = AgregarIntegrante(id_pokemon=30, apodo="Nina")
-        with pytest.raises(HTTPException, match="Ya existe un integrante"):
+        with pytest.raises(HTTPException, match="ya tiene un integrante con apodo"):
             db.agregar_integrante(1, segundo_integrante, session)
 
     def test_eliminar_integrante(
