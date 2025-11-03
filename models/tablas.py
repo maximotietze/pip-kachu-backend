@@ -1,5 +1,7 @@
 from sqlmodel import SQLModel, Field, Relationship
 
+# Clases relacionadas con las tablas de la base de datos
+
 
 class Evolucion(SQLModel, table=True):
     id_evolucion: int = Field(default=None, foreign_key="pokemon.id", primary_key=True)

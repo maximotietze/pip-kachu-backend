@@ -6,14 +6,18 @@ from models.movimiento import (
 )
 from models.tipo import Tipo
 from models.tablas import Movimiento as MovimientoTabla
+
 from sqlmodel import Session, select
 from sqlalchemy.orm import selectinload
+
 from fastapi import HTTPException, status
 
 
 class DBMovimientos:
+    # Funcion para buscar un movimiento por id
     def buscar_movimiento(self, session: Session, id: int) -> Movimiento:
         query = select(MovimientoTabla).options(selectinload(MovimientoTabla.pokemons)).where(MovimientoTabla.id == id)  # type: ignore
+        # Movimiento con sus relaciones cargadas para retornarlo
         movimiento = session.exec(query).first()
         movimiento_huevo: list[PokemonMovimiento] = []
         movimiento_nivel: list[PokemonMovimiento] = []

@@ -7,6 +7,7 @@ from models.tablas import (
 from models.tipo import Tipo, TipoPokemon
 from models.estadisticas import Estadistica
 from models.movimiento import MovimientoReducido
+
 from sqlmodel import Session, select
 from sqlalchemy.orm import selectinload
 
@@ -25,11 +26,11 @@ class DBPokemons:
             .options(selectinload(PokemonTabla.evoluciones))  # type: ignore
             .options(selectinload(PokemonTabla.movimientos))  # type: ignore
         )
-
+        # Pokemon con sus relaciones cargadas para retornarlo
         pokemon = session.exec(query).first()
 
-        tipos_pokemon: list[TipoPokemon] = []
         if pokemon:
+            tipos_pokemon: list[TipoPokemon] = []
             for tipo in pokemon.tipos:
                 debilidades: list[Tipo] = []
                 for debilidad in tipo.tipo_1.debilidades:
@@ -141,6 +142,7 @@ class DBPokemons:
             status_code=status.HTTP_404_NOT_FOUND, detail="Pokemon no encontrado"
         )
 
+    # Funcion que lista los pokemons con paginacion
     def lista_pokemons(
         self, session: Session, filtros: FiltroPokemon
     ) -> list[PokemonReducido]:
@@ -165,6 +167,7 @@ class DBPokemons:
             )
         return lista_pokemons
 
+    # Funcion que filtra los pokemons por nombre, tipo y/o estadistica total minima
     def filtrar_pokemons(
         self, session: Session, filtros: FiltroPokemon
     ) -> list[PokemonReducido]:
@@ -172,7 +175,10 @@ class DBPokemons:
         pokemons = session.exec(query).all()
 
         if not pokemons:
-            raise HTTPException(status_code=404, detail="No se encontraron Pokémon")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No se encontraron Pokémon",
+            )
 
         lista_pokemons: list[PokemonReducido] = []
 
