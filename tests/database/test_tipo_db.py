@@ -23,8 +23,8 @@ def tipo_fuego():
 
 class TestDBTipos:
     def test_lista_tipos_vacia(self, session: Session, db: DBTipos):
-        with pytest.raises(HTTPException, match="No se encontraron tipos"):
-            db.lista_tipos(session)
+        resultado = db.lista_tipos(session)
+        assert resultado == []
 
     def test_lista_tipos(self, session: Session, db: DBTipos, tipo_normal, tipo_fuego):
         session.add(tipo_normal)

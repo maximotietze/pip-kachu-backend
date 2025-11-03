@@ -142,7 +142,7 @@ def test_show_equipo_inexistente(client):
 def test_create_equipo(client):
     mock_db.crear_equipo.return_value = Equipo(id=3, nombre="EasterEgg", integrantes=[])
     response = client.post("/api/equipos", json={"nombre": "EasterEgg"})
-    assert response.status_code == 200
+    assert response.status_code == 201
     content = response.json()
     assert content["id"] == 3
     assert content["nombre"] == "EasterEgg"
@@ -180,7 +180,7 @@ def test_add_integrante(client):
     response = client.post(
         "/api/equipos/1/integrantes", json={"id_pokemon": 23, "apodo": "Champion"}
     )
-    assert response.status_code == 200
+    assert response.status_code == 201
     content = response.json()
     assert content["apodo"] == "Champion"
     mock_db.agregar_integrante.assert_called()
@@ -205,7 +205,7 @@ def test_add_movimiento_integrante(client):
     response = client.post(
         "/api/equipos/1/integrantes/2/movimientos", json={"id_movimiento": 228}
     )
-    assert response.status_code == 200
+    assert response.status_code == 201
     content = response.json()
     assert content["nombre"] == "Persecución"
     assert (
@@ -230,8 +230,8 @@ def test_add_movimiento_invalido(client):
 
 # Test para editar un integrante de un equipo
 def test_edit_integrante(client):
-    editar = IntegranteReducido(
-        id=2, apodo="Campeón", pokemon=ekans_reducido, movimientos=[persecucion]
+    editar = Integrante(
+        id=2, apodo="Campeón", pokemon=ekans_integrante, movimientos=[persecucion]
     )
     mock_db.editar_integrante.return_value = editar
     response = client.put(
