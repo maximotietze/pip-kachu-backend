@@ -87,21 +87,12 @@ class DBMovimientos:
     def lista_movimientos(
         self, session: Session, filtros: FiltroMovimiento
     ) -> list[MovimientoReducido]:
-        query = select(MovimientoTabla).options(selectinload(MovimientoTabla.tipo)).limit(filtros.limit).offset(filtros.offset)  # type: ignore
-        movimientos = session.exec(query).all()
-        lista_movimientos: list[MovimientoReducido] = []
-        for movimiento in movimientos:
-            if movimiento.tipo is not None:
-                lista_movimientos.append(self.construir_movimiento_reducido(movimiento))
-        return lista_movimientos
-
-    def filtrar_movimientos(
-        self, session: Session, filtros: FiltroMovimiento
-    ) -> list[MovimientoReducido]:
         query = self.__build_list_query(filtros)
         movimientos = session.exec(query).all()
 
-        if not movimientos:
+        # Solo lanza error si hay filtros aplicados y no se encuentran resultados
+        tiene_filtros = filtros.nombre_parcial or filtros.tipo
+        if not movimientos and tiene_filtros:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="No se encontraron movimientos",

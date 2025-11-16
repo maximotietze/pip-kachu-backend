@@ -246,7 +246,7 @@ class TestDBMovimientos:
         filtro_tipo = FiltroMovimiento(
             tipo=1, limit=50, offset=0
         )  # No es neccesario limit y offset ,pero los agrego para cumplir con el modelo
-        filtrados = db.filtrar_movimientos(session, filtro_tipo)
+        filtrados = db.lista_movimientos(session, filtro_tipo)
 
         assert len(filtrados) == 1
         assert filtrados[0].id == 10
@@ -267,7 +267,7 @@ class TestDBMovimientos:
         session.commit()
 
         filtro_nombre = FiltroMovimiento(nombre_parcial="Ara", limit=50, offset=0)
-        filtrados = db.filtrar_movimientos(session, filtro_nombre)
+        filtrados = db.lista_movimientos(session, filtro_nombre)
 
         assert len(filtrados) == 1
         assert filtrados[0].nombre == "Arañazo"
@@ -290,7 +290,7 @@ class TestDBMovimientos:
         filtro_tipo_y_nombre = FiltroMovimiento(
             tipo=1, nombre_parcial="Ara", limit=50, offset=0
         )
-        filtrados = db.filtrar_movimientos(session, filtro_tipo_y_nombre)
+        filtrados = db.lista_movimientos(session, filtro_tipo_y_nombre)
 
         assert len(filtrados) == 1
         assert filtrados[0].id == 10
@@ -307,4 +307,4 @@ class TestDBMovimientos:
             tipo=99, nombre_parcial="zz", limit=50, offset=0
         )
         with pytest.raises(HTTPException, match="No se encontraron movimientos"):
-            db.filtrar_movimientos(session, filtro_no_encontrado)
+            db.lista_movimientos(session, filtro_no_encontrado)
