@@ -19,23 +19,32 @@ def db():
 
 
 @pytest.fixture
-def tipo_normal():
-    return Tipo(id=1, nombre="Normal")
+def tipo_normal(session: Session):
+    tipo = Tipo(id=1, nombre="Normal")
+    session.add(tipo)
+    session.commit()
+    return tipo
 
 
 @pytest.fixture
-def tipo_veneno():
-    return Tipo(id=4, nombre="Veneno")
+def tipo_veneno(session: Session):
+    tipo = Tipo(id=4, nombre="Veneno")
+    session.add(tipo)
+    session.commit()
+    return tipo
 
 
 @pytest.fixture
-def tipo_fuego():
-    return Tipo(id=10, nombre="Fuego")
+def tipo_fuego(session: Session):
+    tipo = Tipo(id=10, nombre="Fuego")
+    session.add(tipo)
+    session.commit()
+    return tipo
 
 
 @pytest.fixture
-def movimiento_arañazo(tipo_normal):
-    return MovimientoTabla(
+def movimiento_arañazo(session: Session, tipo_normal):
+    movimiento = MovimientoTabla(
         id=10,
         nombre="Arañazo",
         tipo_id=tipo_normal.id,
@@ -45,11 +54,14 @@ def movimiento_arañazo(tipo_normal):
         usos=35,
         efecto="Inflicts regular damage with no additional effect.",
     )
+    session.add(movimiento)
+    session.commit()
+    return movimiento
 
 
 @pytest.fixture
-def movimiento_ascuas(tipo_fuego):
-    return MovimientoTabla(
+def movimiento_ascuas(session: Session, tipo_fuego):
+    movimiento = MovimientoTabla(
         id=52,
         nombre="Ascuas",
         tipo_id=tipo_fuego.id,
@@ -59,11 +71,14 @@ def movimiento_ascuas(tipo_fuego):
         usos=25,
         efecto="Has a 10% chance to burn the target.",
     )
+    session.add(movimiento)
+    session.commit()
+    return movimiento
 
 
 @pytest.fixture
-def movimiento_placaje(tipo_normal):
-    return MovimientoTabla(
+def movimiento_placaje(session: Session, tipo_normal):
+    movimiento = MovimientoTabla(
         id=33,
         nombre="Placaje",
         tipo_id=tipo_normal.id,
@@ -73,69 +88,99 @@ def movimiento_placaje(tipo_normal):
         usos=35,
         efecto="Inflicts regular damage with no additional effect.",
     )
+    session.add(movimiento)
+    session.commit()
+    return movimiento
 
 
 @pytest.fixture
-def nidorina():
-    return PokemonTabla(
+def nidorina(session: Session):
+    pokemon = PokemonTabla(
         id=30,
         nombre="nidorina",
         imagen="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/30.png",
         altura=0.8,
         peso=20.0,
     )
+    session.add(pokemon)
+    session.commit()
+    return pokemon
 
 
 @pytest.fixture
-def pikachu():
-    return PokemonTabla(
+def pikachu(session: Session):
+    pokemon = PokemonTabla(
         id=25,
         nombre="pikachu",
         imagen="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",
         altura=0.4,
         peso=6.0,
     )
+    session.add(pokemon)
+    session.commit()
+    return pokemon
 
 
 @pytest.fixture
-def bulbasaur():
-    return PokemonTabla(
+def bulbasaur(session: Session):
+    pokemon = PokemonTabla(
         id=1,
         nombre="bulbasaur",
         imagen="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/1.png",
         altura=0.7,
         peso=6.9,
     )
+    session.add(pokemon)
+    session.commit()
+    return pokemon
 
 
 @pytest.fixture
-def nidorina_tipo(tipo_veneno):
-    return PokemonTipo(pokemon_id=30, tipo_id_1=tipo_veneno.id, tipo_id_2=None)
+def nidorina_tipo(session: Session, nidorina, tipo_veneno):
+    pokemon_tipo = PokemonTipo(pokemon_id=30, tipo_id_1=tipo_veneno.id, tipo_id_2=None)
+    session.add(pokemon_tipo)
+    session.commit()
+    return pokemon_tipo
 
 
 @pytest.fixture
-def pikachu_tipo(tipo_normal):
-    return PokemonTipo(pokemon_id=25, tipo_id_1=tipo_normal.id, tipo_id_2=None)
+def pikachu_tipo(session: Session, pikachu, tipo_normal):
+    pokemon_tipo = PokemonTipo(pokemon_id=25, tipo_id_1=tipo_normal.id, tipo_id_2=None)
+    session.add(pokemon_tipo)
+    session.commit()
+    return pokemon_tipo
 
 
 @pytest.fixture
-def bulbasaur_tipo(tipo_veneno):
-    return PokemonTipo(pokemon_id=1, tipo_id_1=tipo_veneno.id, tipo_id_2=None)
+def bulbasaur_tipo(session: Session, bulbasaur, tipo_veneno):
+    pokemon_tipo = PokemonTipo(pokemon_id=1, tipo_id_1=tipo_veneno.id, tipo_id_2=None)
+    session.add(pokemon_tipo)
+    session.commit()
+    return pokemon_tipo
 
 
 @pytest.fixture
-def nidorina_movimiento_nivel():
-    return PokemonMovimiento(pokemon_id=30, move_id=10, method_id=1)
+def nidorina_movimiento_nivel(session: Session, nidorina, movimiento_arañazo):
+    pokemon_movimiento = PokemonMovimiento(pokemon_id=30, move_id=10, method_id=1)
+    session.add(pokemon_movimiento)
+    session.commit()
+    return pokemon_movimiento
 
 
 @pytest.fixture
-def pikachu_movimiento_huevo():
-    return PokemonMovimiento(pokemon_id=25, move_id=10, method_id=2)
+def pikachu_movimiento_huevo(session: Session, pikachu, movimiento_arañazo):
+    pokemon_movimiento = PokemonMovimiento(pokemon_id=25, move_id=10, method_id=2)
+    session.add(pokemon_movimiento)
+    session.commit()
+    return pokemon_movimiento
 
 
 @pytest.fixture
-def bulbasaur_movimiento_maquina():
-    return PokemonMovimiento(pokemon_id=1, move_id=10, method_id=4)
+def bulbasaur_movimiento_maquina(session: Session, bulbasaur, movimiento_arañazo):
+    pokemon_movimiento = PokemonMovimiento(pokemon_id=1, move_id=10, method_id=4)
+    session.add(pokemon_movimiento)
+    session.commit()
+    return pokemon_movimiento
 
 
 class TestDBMovimientos:
@@ -146,12 +191,8 @@ class TestDBMovimientos:
         )
 
     def test_cargar_y_listar(
-        self, session: Session, db: DBMovimientos, tipo_normal, movimiento_arañazo
+        self, session: Session, db: DBMovimientos, movimiento_arañazo
     ):
-        session.add(tipo_normal)
-        session.add(movimiento_arañazo)
-        session.commit()
-
         lista = db.lista_movimientos(
             session, filtros=FiltroMovimiento(limit=50, offset=0)
         )
@@ -166,41 +207,13 @@ class TestDBMovimientos:
         self,
         session: Session,
         db: DBMovimientos,
-        tipo_normal,
-        tipo_veneno,
-        nidorina,
-        pikachu,
-        bulbasaur,
-        nidorina_tipo,
-        pikachu_tipo,
-        bulbasaur_tipo,
-        movimiento_arañazo,
         nidorina_movimiento_nivel,
         pikachu_movimiento_huevo,
         bulbasaur_movimiento_maquina,
+        nidorina_tipo,
+        pikachu_tipo,
+        bulbasaur_tipo,
     ):
-        session.add(tipo_normal)
-        session.add(tipo_veneno)
-        session.commit()
-
-        session.add(nidorina)
-        session.add(pikachu)
-        session.add(bulbasaur)
-        session.commit()
-
-        session.add(nidorina_tipo)
-        session.add(pikachu_tipo)
-        session.add(bulbasaur_tipo)
-        session.commit()
-
-        session.add(movimiento_arañazo)
-        session.commit()
-
-        session.add(nidorina_movimiento_nivel)
-        session.add(pikachu_movimiento_huevo)
-        session.add(bulbasaur_movimiento_maquina)
-        session.commit()
-
         encontrado = db.buscar_movimiento(session, 10)
 
         assert encontrado.id == 10
@@ -232,20 +245,10 @@ class TestDBMovimientos:
         self,
         session: Session,
         db: DBMovimientos,
-        tipo_normal,
-        tipo_fuego,
         movimiento_arañazo,
         movimiento_ascuas,
     ):
-        session.add(tipo_normal)
-        session.add(tipo_fuego)
-        session.add(movimiento_arañazo)
-        session.add(movimiento_ascuas)
-        session.commit()
-
-        filtro_tipo = FiltroMovimiento(
-            tipo=1, limit=50, offset=0
-        )  # No es neccesario limit y offset ,pero los agrego para cumplir con el modelo
+        filtro_tipo = FiltroMovimiento(tipo=1, limit=50, offset=0)
         filtrados = db.lista_movimientos(session, filtro_tipo)
 
         assert len(filtrados) == 1
@@ -257,14 +260,9 @@ class TestDBMovimientos:
         self,
         session: Session,
         db: DBMovimientos,
-        tipo_normal,
         movimiento_arañazo,
         movimiento_placaje,
     ):
-        session.add(tipo_normal)
-        session.add(movimiento_arañazo)
-        session.add(movimiento_placaje)
-        session.commit()
 
         filtro_nombre = FiltroMovimiento(nombre_parcial="Ara", limit=50, offset=0)
         filtrados = db.lista_movimientos(session, filtro_nombre)
@@ -276,16 +274,9 @@ class TestDBMovimientos:
         self,
         session: Session,
         db: DBMovimientos,
-        tipo_normal,
-        tipo_fuego,
         movimiento_arañazo,
         movimiento_ascuas,
     ):
-        session.add(tipo_normal)
-        session.add(tipo_fuego)
-        session.add(movimiento_arañazo)
-        session.add(movimiento_ascuas)
-        session.commit()
 
         filtro_tipo_y_nombre = FiltroMovimiento(
             tipo=1, nombre_parcial="Ara", limit=50, offset=0
@@ -297,11 +288,8 @@ class TestDBMovimientos:
         assert filtrados[0].nombre == "Arañazo"
 
     def test_filtrar_no_encontrado(
-        self, session: Session, db: DBMovimientos, tipo_normal, movimiento_arañazo
+        self, session: Session, db: DBMovimientos, movimiento_arañazo
     ):
-        session.add(tipo_normal)
-        session.add(movimiento_arañazo)
-        session.commit()
 
         filtro_no_encontrado = FiltroMovimiento(
             tipo=99, nombre_parcial="zz", limit=50, offset=0
