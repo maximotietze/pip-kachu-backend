@@ -1,6 +1,7 @@
 from models.estadisticas import Estadistica
 from models.tipo import Tipo, TipoPokemon
 from models.movimiento import MovimientoReducido
+from sqlmodel import SQLModel, Field
 
 from pydantic import BaseModel
 
@@ -40,3 +41,11 @@ class Pokemon(BaseModel):
     movimientos_huevo: list[MovimientoReducido]
     movimientos_maquina: list[MovimientoReducido]
     movimientos_nivel: list[MovimientoReducido]
+
+
+class FiltroPokemon(SQLModel):
+    tipo: int | None = None
+    nombre_parcial: str | None = None
+    min_stat: int | None = None
+    limit: int = Field(50, gt=0, le=50)
+    offset: int = Field(0, ge=0)
