@@ -147,44 +147,44 @@ def test_show_movimiento_error(client):
 
 
 def test_filtrar_movimientos(client):
-    mock_db.filtrar_movimientos.return_value = [perforador_reducido]
+    mock_db.lista_movimientos.return_value = [perforador_reducido]
     response = client.get("/api/movimientos?tipo=1")
     assert response.status_code == 200
     content = response.json()
     assert len(content) == 1
     assert content[0]["id"] == 32
-    mock_db.filtrar_movimientos.assert_called_once_with(
+    mock_db.lista_movimientos.assert_called_with(
         mock_session, FiltroMovimiento(tipo=1, limit=50, offset=0)
     )
 
 
 def test_filtrar_movimientos_nombre_parcial(client):
-    mock_db.filtrar_movimientos.return_value = [puño_cometido_reducido]
+    mock_db.lista_movimientos.return_value = [puño_cometido_reducido]
     response = client.get("/api/movimientos?nombre_parcial=Puño")
     assert response.status_code == 200
     content = response.json()
     assert len(content) == 1
     assert content[0]["nombre"] == "Puño Cometido"
-    mock_db.filtrar_movimientos.assert_called_with(
+    mock_db.lista_movimientos.assert_called_with(
         mock_session, FiltroMovimiento(nombre_parcial="Puño", limit=50, offset=0)
     )
 
 
 def test_filtrar_movimientos_tipo_y_nombre(client):
-    mock_db.filtrar_movimientos.return_value = [puño_cometido_reducido]
+    mock_db.lista_movimientos.return_value = [puño_cometido_reducido]
     response = client.get("/api/movimientos?tipo=2&nombre_parcial=Puño")
     assert response.status_code == 200
     content = response.json()
     assert len(content) == 1
     assert content[0]["id"] == 33
-    mock_db.filtrar_movimientos.assert_called_with(
+    mock_db.lista_movimientos.assert_called_with(
         mock_session,
         FiltroMovimiento(tipo=2, nombre_parcial="Puño", limit=50, offset=0),
     )
 
 
 def test_filtrar_movimientos_no_encontrado(client):
-    mock_db.filtrar_movimientos.side_effect = HTTPException(
+    mock_db.lista_movimientos.side_effect = HTTPException(
         status_code=404, detail="No se encontraron movimientos"
     )
 
@@ -194,7 +194,7 @@ def test_filtrar_movimientos_no_encontrado(client):
     assert response.status_code == 404
     assert response.json() == {"detail": "No se encontraron movimientos"}
 
-    mock_db.filtrar_movimientos.assert_called_with(
+    mock_db.lista_movimientos.assert_called_with(
         mock_session,
         FiltroMovimiento(
             tipo=9000,

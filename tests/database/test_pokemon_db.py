@@ -22,70 +22,100 @@ def db():
 
 
 @pytest.fixture
-def tipo_veneno():
-    return Tipo(id=4, nombre="Veneno")
+def tipo_veneno(session: Session):
+    tipo = Tipo(id=4, nombre="Veneno")
+    session.add(tipo)
+    session.commit()
+    return tipo
 
 
 @pytest.fixture
-def tipo_tierra():
-    return Tipo(id=5, nombre="Tierra")
+def tipo_tierra(session: Session):
+    tipo = Tipo(id=5, nombre="Tierra")
+    session.add(tipo)
+    session.commit()
+    return tipo
 
 
 @pytest.fixture
-def tipo_psiquico():
-    return Tipo(id=14, nombre="Psíquico")
+def tipo_psiquico(session: Session):
+    tipo = Tipo(id=14, nombre="Psíquico")
+    session.add(tipo)
+    session.commit()
+    return tipo
 
 
 @pytest.fixture
-def tipo_normal():
-    return Tipo(id=1, nombre="Normal")
+def tipo_normal(session: Session):
+    tipo = Tipo(id=1, nombre="Normal")
+    session.add(tipo)
+    session.commit()
+    return tipo
 
 
 @pytest.fixture
-def debilidad_veneno_tierra():
-    return Debilidad(tipo_id=4, tipo_debilidad_id=5)
+def debilidad_veneno_tierra(session: Session, tipo_veneno, tipo_tierra):
+    debilidad = Debilidad(tipo_id=4, tipo_debilidad_id=5)
+    session.add(debilidad)
+    session.commit()
+    return debilidad
 
 
 @pytest.fixture
-def debilidad_veneno_psiquico():
-    return Debilidad(tipo_id=4, tipo_debilidad_id=14)
+def debilidad_veneno_psiquico(session: Session, tipo_veneno, tipo_psiquico):
+    debilidad = Debilidad(tipo_id=4, tipo_debilidad_id=14)
+    session.add(debilidad)
+    session.commit()
+    return debilidad
 
 
 @pytest.fixture
-def nidorina():
-    return PokemonTabla(
+def nidorina(session: Session):
+    pokemon = PokemonTabla(
         id=30,
         nombre="nidorina",
         imagen="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/30.png",
         altura=0.8,
         peso=20.0,
     )
+    session.add(pokemon)
+    session.commit()
+    return pokemon
 
 
 @pytest.fixture
-def nidoqueen():
-    return PokemonTabla(
+def nidoqueen(session: Session):
+    pokemon = PokemonTabla(
         id=31,
         nombre="nidoqueen",
         imagen="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/31.png",
         altura=1.3,
         peso=60.0,
     )
+    session.add(pokemon)
+    session.commit()
+    return pokemon
 
 
 @pytest.fixture
-def nidorina_tipo():
-    return PokemonTipo(pokemon_id=30, tipo_id_1=4, tipo_id_2=None)
+def nidorina_tipo(session: Session, nidorina, tipo_veneno):
+    pokemon_tipo = PokemonTipo(pokemon_id=30, tipo_id_1=4, tipo_id_2=None)
+    session.add(pokemon_tipo)
+    session.commit()
+    return pokemon_tipo
 
 
 @pytest.fixture
-def nidoqueen_tipo():
-    return PokemonTipo(pokemon_id=31, tipo_id_1=4, tipo_id_2=5)
+def nidoqueen_tipo(session: Session, nidoqueen, tipo_veneno, tipo_tierra):
+    pokemon_tipo = PokemonTipo(pokemon_id=31, tipo_id_1=4, tipo_id_2=5)
+    session.add(pokemon_tipo)
+    session.commit()
+    return pokemon_tipo
 
 
 @pytest.fixture
-def estadisticas_nidorina():
-    return Estadistica(
+def estadisticas_nidorina(session: Session, nidorina):
+    estadistica = Estadistica(
         pokemon_id=30,
         ataque=62,
         defensa=67,
@@ -94,11 +124,14 @@ def estadisticas_nidorina():
         puntos_de_golpe=70,
         velocidad=56,
     )
+    session.add(estadistica)
+    session.commit()
+    return estadistica
 
 
 @pytest.fixture
-def estadisticas_nidoqueen():
-    return Estadistica(
+def estadisticas_nidoqueen(session: Session, nidoqueen):
+    estadistica = Estadistica(
         pokemon_id=31,
         ataque=92,
         defensa=87,
@@ -107,16 +140,22 @@ def estadisticas_nidoqueen():
         puntos_de_golpe=90,
         velocidad=76,
     )
+    session.add(estadistica)
+    session.commit()
+    return estadistica
 
 
 @pytest.fixture
-def evolucion_nidoqueen():
-    return Evolucion(pokemon_id=30, id_evolucion=31)
+def evolucion_nidoqueen(session: Session, nidorina, nidoqueen):
+    evolucion = Evolucion(pokemon_id=30, id_evolucion=31)
+    session.add(evolucion)
+    session.commit()
+    return evolucion
 
 
 @pytest.fixture
-def movimiento_perforador(tipo_normal):
-    return Movimiento(
+def movimiento_perforador(session: Session, tipo_normal):
+    movimiento = Movimiento(
         id=32,
         nombre="Perforador",
         tipo_id=tipo_normal.id,
@@ -126,11 +165,14 @@ def movimiento_perforador(tipo_normal):
         usos=5,
         efecto="Causes a one-hit KO.",
     )
+    session.add(movimiento)
+    session.commit()
+    return movimiento
 
 
 @pytest.fixture
-def movimiento_arañazo(tipo_normal):
-    return Movimiento(
+def movimiento_arañazo(session: Session, tipo_normal):
+    movimiento = Movimiento(
         id=10,
         nombre="Arañazo",
         tipo_id=tipo_normal.id,
@@ -140,16 +182,25 @@ def movimiento_arañazo(tipo_normal):
         usos=35,
         efecto="Inflicts regular damage with no additional effect.",
     )
+    session.add(movimiento)
+    session.commit()
+    return movimiento
 
 
 @pytest.fixture
-def nidorina_movimiento_nivel():
-    return PokemonMovimiento(pokemon_id=30, move_id=10, method_id=1)
+def nidorina_movimiento_nivel(session: Session, nidorina, movimiento_arañazo):
+    pokemon_movimiento = PokemonMovimiento(pokemon_id=30, move_id=10, method_id=1)
+    session.add(pokemon_movimiento)
+    session.commit()
+    return pokemon_movimiento
 
 
 @pytest.fixture
-def nidorina_movimiento_maquina():
-    return PokemonMovimiento(pokemon_id=30, move_id=32, method_id=4)
+def nidorina_movimiento_maquina(session: Session, nidorina, movimiento_perforador):
+    pokemon_movimiento = PokemonMovimiento(pokemon_id=30, move_id=32, method_id=4)
+    session.add(pokemon_movimiento)
+    session.commit()
+    return pokemon_movimiento
 
 
 class TestDBPokemons:
@@ -158,13 +209,7 @@ class TestDBPokemons:
             db.lista_pokemons(session, filtros=FiltroPokemon(limit=50, offset=0)) == []
         )
 
-    def test_cargar_y_listar(
-        self, session: Session, db: DBPokemons, tipo_veneno, nidorina, nidorina_tipo
-    ):
-        session.add(tipo_veneno)
-        session.add(nidorina)
-        session.add(nidorina_tipo)
-        session.commit()
+    def test_cargar_y_listar(self, session: Session, db: DBPokemons, nidorina_tipo):
 
         lista = db.lista_pokemons(session, filtros=FiltroPokemon(limit=50, offset=0))
         assert len(lista) == 1
@@ -177,49 +222,15 @@ class TestDBPokemons:
         self,
         session: Session,
         db: DBPokemons,
-        tipo_veneno,
-        tipo_tierra,
-        tipo_psiquico,
-        tipo_normal,
         debilidad_veneno_tierra,
         debilidad_veneno_psiquico,
-        nidorina,
-        nidoqueen,
         nidorina_tipo,
+        nidoqueen_tipo,
         estadisticas_nidorina,
         evolucion_nidoqueen,
-        movimiento_arañazo,
-        movimiento_perforador,
         nidorina_movimiento_nivel,
         nidorina_movimiento_maquina,
     ):
-        session.add(tipo_veneno)
-        session.add(tipo_tierra)
-        session.add(tipo_psiquico)
-        session.add(tipo_normal)
-        session.commit()
-
-        session.add(debilidad_veneno_tierra)
-        session.add(debilidad_veneno_psiquico)
-        session.commit()
-
-        session.add(nidorina)
-        session.add(nidoqueen)
-        session.commit()
-
-        session.add(nidorina_tipo)
-        session.add(estadisticas_nidorina)
-        session.add(evolucion_nidoqueen)
-        session.commit()
-
-        session.add(movimiento_arañazo)
-        session.add(movimiento_perforador)
-        session.commit()
-
-        session.add(nidorina_movimiento_nivel)
-        session.add(nidorina_movimiento_maquina)
-        session.commit()
-
         encontrado = db.buscar_pokemon(session, 30)
 
         assert encontrado.id == 30
@@ -249,13 +260,7 @@ class TestDBPokemons:
         with pytest.raises(HTTPException, match="Pokemon no encontrado"):
             db.buscar_pokemon(session, 999)
 
-    def test_filtrar_por_tipo(
-        self, session: Session, db: DBPokemons, tipo_veneno, nidorina, nidorina_tipo
-    ):
-        session.add(tipo_veneno)
-        session.add(nidorina)
-        session.add(nidorina_tipo)
-        session.commit()
+    def test_filtrar_por_tipo(self, session: Session, db: DBPokemons, nidorina_tipo):
 
         filtro_tipo = FiltroPokemon(tipo=4, limit=50, offset=0)
         filtrados = db.filtrar_pokemons(session, filtro_tipo)
@@ -265,12 +270,8 @@ class TestDBPokemons:
         assert filtrados[0].nombre == "nidorina"
 
     def test_filtrar_por_nombre_parcial(
-        self, session: Session, db: DBPokemons, tipo_veneno, nidorina, nidorina_tipo
+        self, session: Session, db: DBPokemons, nidorina_tipo
     ):
-        session.add(tipo_veneno)
-        session.add(nidorina)
-        session.add(nidorina_tipo)
-        session.commit()
 
         filtro_nombre = FiltroPokemon(nombre_parcial="nido", limit=50, offset=0)
         filtrados = db.filtrar_pokemons(session, filtro_nombre)
@@ -279,12 +280,8 @@ class TestDBPokemons:
         assert filtrados[0].nombre == "nidorina"
 
     def test_filtrar_por_tipo_y_nombre(
-        self, session: Session, db: DBPokemons, tipo_veneno, nidorina, nidorina_tipo
+        self, session: Session, db: DBPokemons, nidorina_tipo
     ):
-        session.add(tipo_veneno)
-        session.add(nidorina)
-        session.add(nidorina_tipo)
-        session.commit()
 
         filtro_tipo_y_nombre = FiltroPokemon(
             tipo=4, nombre_parcial="nido", limit=50, offset=0
@@ -294,10 +291,9 @@ class TestDBPokemons:
         assert len(filtrados) == 1
         assert filtrados[0].id == 30
 
-    def test_filtrar_no_encontrado(self, session: Session, db: DBPokemons, nidorina):
-        session.add(nidorina)
-        session.commit()
-
+    def test_filtrar_no_encontrado(
+        self, session: Session, db: DBPokemons, nidorina_tipo
+    ):
         filtro_no_encontrado = FiltroPokemon(
             tipo=99, nombre_parcial="zz", limit=50, offset=0
         )
@@ -309,31 +305,11 @@ class TestDBPokemons:
         self,
         session: Session,
         db: DBPokemons,
-        tipo_veneno,
-        tipo_normal,
-        nidorina,
-        nidoqueen,
         nidorina_tipo,
         nidoqueen_tipo,
         estadisticas_nidorina,
         estadisticas_nidoqueen,
     ):
-        session.add(tipo_veneno)
-        session.add(tipo_normal)
-        session.commit()
-
-        session.add(nidorina)
-        session.add(nidoqueen)
-        session.commit()
-
-        session.add(nidorina_tipo)
-        session.add(nidoqueen_tipo)
-        session.commit()
-
-        session.add(estadisticas_nidorina)
-        session.add(estadisticas_nidoqueen)
-        session.commit()
-
         filtro_min_stat = FiltroPokemon(min_stat=400, limit=50, offset=0)
         filtrados = db.filtrar_pokemons(session, filtro_min_stat)
 
@@ -350,31 +326,11 @@ class TestDBPokemons:
         self,
         session: Session,
         db: DBPokemons,
-        tipo_veneno,
-        tipo_tierra,
-        nidorina,
-        nidoqueen,
         nidorina_tipo,
         nidoqueen_tipo,
         estadisticas_nidorina,
         estadisticas_nidoqueen,
     ):
-        session.add(tipo_veneno)
-        session.add(tipo_tierra)
-        session.commit()
-
-        session.add(nidorina)
-        session.add(nidoqueen)
-        session.commit()
-
-        session.add(nidorina_tipo)
-        session.add(nidoqueen_tipo)
-        session.commit()
-
-        session.add(estadisticas_nidorina)
-        session.add(estadisticas_nidoqueen)
-        session.commit()
-
         filtro_combinado = FiltroPokemon(tipo=4, min_stat=400, limit=50, offset=0)
         filtrados = db.filtrar_pokemons(session, filtro_combinado)
 

@@ -12,13 +12,19 @@ def db():
 
 
 @pytest.fixture
-def tipo_normal():
-    return TipoTabla(id=1, nombre="Normal")
+def tipo_normal(session: Session):
+    tipo = TipoTabla(id=1, nombre="Normal")
+    session.add(tipo)
+    session.commit()
+    return tipo
 
 
 @pytest.fixture
-def tipo_fuego():
-    return TipoTabla(id=2, nombre="Fuego")
+def tipo_fuego(session: Session):
+    tipo = TipoTabla(id=2, nombre="Fuego")
+    session.add(tipo)
+    session.commit()
+    return tipo
 
 
 class TestDBTipos:
@@ -27,9 +33,6 @@ class TestDBTipos:
         assert resultado == []
 
     def test_lista_tipos(self, session: Session, db: DBTipos, tipo_normal, tipo_fuego):
-        session.add(tipo_normal)
-        session.add(tipo_fuego)
-        session.commit()
 
         resultado = db.lista_tipos(session)
 

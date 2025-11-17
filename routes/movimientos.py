@@ -20,13 +20,7 @@ def listar_movimientos(
     db: DBMovimientosDep,
     filtros: Annotated[FiltroMovimiento, Query()],
 ) -> list[MovimientoReducido]:
-
-    filtro = filtros.model_dump(exclude={"limit", "offset"}, exclude_none=True)
-
-    if not filtro:
-        return db.lista_movimientos(session, filtros)
-
-    return db.filtrar_movimientos(session, filtros)
+    return db.lista_movimientos(session, filtros)
 
 
 # Router para mostrar un movimiento por id

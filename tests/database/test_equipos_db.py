@@ -25,32 +25,41 @@ def db():
 
 
 @pytest.fixture
-def movimiento_arañazo():
-    return Movimiento(
+def movimiento_arañazo(session: Session, tipo_normal):
+    movimiento = Movimiento(
         id=10,
         nombre="Arañazo",
-        tipo_id=1,
+        tipo_id=tipo_normal.id,
         categoria="físico",
         potencia=40,
         precision=100,
         usos=35,
         efecto="Inflicts regular damage with no additional effect.",
     )
+    session.add(movimiento)
+    session.commit()
+    return movimiento
 
 
 @pytest.fixture
-def tipo_veneno():
-    return Tipo(id=4, nombre="Veneno")
+def tipo_veneno(session: Session):
+    tipo = Tipo(id=4, nombre="Veneno")
+    session.add(tipo)
+    session.commit()
+    return tipo
 
 
 @pytest.fixture
-def tipo_normal():
-    return Tipo(id=1, nombre="Normal")
+def tipo_normal(session: Session):
+    tipo = Tipo(id=1, nombre="Normal")
+    session.add(tipo)
+    session.commit()
+    return tipo
 
 
 @pytest.fixture
-def estadisticas_nidorina():
-    return Estadistica(
+def estadisticas_nidorina(session: Session, nidorina):
+    estadistica = Estadistica(
         pokemon_id=30,
         ataque=62,
         defensa=67,
@@ -59,48 +68,72 @@ def estadisticas_nidorina():
         puntos_de_golpe=70,
         velocidad=56,
     )
+    session.add(estadistica)
+    session.commit()
+    return estadistica
 
 
 @pytest.fixture
-def nidorina():
-    return PokemonTabla(
+def nidorina(session: Session):
+    pokemon = PokemonTabla(
         id=30,
         nombre="nidorina",
         imagen="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/30.png",
         altura=0.8,
         peso=20.0,
     )
+    session.add(pokemon)
+    session.commit()
+    return pokemon
 
 
 @pytest.fixture
-def nidorina_tipo():
-    return PokemonTipo(pokemon_id=30, tipo_id_1=4, tipo_id_2=None)
+def nidorina_tipo(session: Session, nidorina, tipo_veneno):
+    pokemon_tipo = PokemonTipo(pokemon_id=30, tipo_id_1=4, tipo_id_2=None)
+    session.add(pokemon_tipo)
+    session.commit()
+    return pokemon_tipo
 
 
 @pytest.fixture
-def integrante_nidorina():
-    return IntegranteTabla(
+def integrante_nidorina(session: Session, equipo_prueba, nidorina):
+    integrante = IntegranteTabla(
         id=1,
         apodo="Nina",
         pokemon_id=30,
         equipo_id=1,
     )
+    session.add(integrante)
+    session.commit()
+    return integrante
 
 
 @pytest.fixture
-def equipo_prueba():
-    return EquipoTabla(
+def equipo_prueba(session: Session):
+    equipo = EquipoTabla(
         equipo_id=1,
         nombre="Equipo Prueba",
     )
+    session.add(equipo)
+    session.commit()
+    return equipo
 
 
 @pytest.fixture
-def integrante_movimiento():
-    return IntegranteMovimiento(
+def integrante_movimiento(
+    session: Session,
+    integrante_nidorina,
+    movimiento_arañazo,
+    estadisticas_nidorina,
+    nidorina_tipo,
+):
+    integrante_mov = IntegranteMovimiento(
         id_movimiento=10,
         id_integrante=1,
     )
+    session.add(integrante_mov)
+    session.commit()
+    return integrante_mov
 
 
 class TestDBEquipos:
@@ -111,29 +144,8 @@ class TestDBEquipos:
         self,
         session: Session,
         db: DBEquipos,
-        tipo_veneno,
-        nidorina,
-        nidorina_tipo,
-        estadisticas_nidorina,
-        equipo_prueba,
         integrante_nidorina,
     ):
-        session.add(tipo_veneno)
-        session.commit()
-
-        session.add(nidorina)
-        session.commit()
-
-        session.add(nidorina_tipo)
-        session.add(estadisticas_nidorina)
-        session.commit()
-
-        session.add(equipo_prueba)
-        session.commit()
-
-        session.add(integrante_nidorina)
-        session.commit()
-
         lista = db.lista_equipos(session)
         assert len(lista) == 1
         assert lista[0].nombre == "Equipo Prueba"
@@ -159,39 +171,8 @@ class TestDBEquipos:
         self,
         session: Session,
         db: DBEquipos,
-        tipo_veneno,
-        tipo_normal,
-        nidorina,
-        nidorina_tipo,
-        estadisticas_nidorina,
-        equipo_prueba,
-        integrante_nidorina,
-        movimiento_arañazo,
         integrante_movimiento,
     ):
-        session.add(tipo_veneno)
-        session.add(tipo_normal)
-        session.commit()
-
-        session.add(nidorina)
-        session.commit()
-
-        session.add(nidorina_tipo)
-        session.add(estadisticas_nidorina)
-        session.commit()
-
-        session.add(equipo_prueba)
-        session.commit()
-
-        session.add(integrante_nidorina)
-        session.commit()
-
-        session.add(movimiento_arañazo)
-        session.commit()
-
-        session.add(integrante_movimiento)
-        session.commit()
-
         encontrado = db.mostrar_equipo(1, session)
 
         assert encontrado.id == 1
@@ -249,20 +230,9 @@ class TestDBEquipos:
         self,
         session: Session,
         db: DBEquipos,
-        tipo_veneno,
-        nidorina,
-        nidorina_tipo,
         estadisticas_nidorina,
     ):
         db.crear_equipo(CrearEquipo(nombre="Equipo Test"), session)
-
-        session.add(tipo_veneno)
-        session.commit()
-        session.add(nidorina)
-        session.commit()
-        session.add(nidorina_tipo)
-        session.add(estadisticas_nidorina)
-        session.commit()
 
         nuevo_integrante = AgregarIntegrante(id_pokemon=30, apodo="Nidorina Test")
         integrante_agregado = db.agregar_integrante(1, nuevo_integrante, session)
@@ -285,20 +255,9 @@ class TestDBEquipos:
         self,
         session: Session,
         db: DBEquipos,
-        tipo_veneno,
-        nidorina,
-        nidorina_tipo,
         estadisticas_nidorina,
     ):
         db.crear_equipo(CrearEquipo(nombre="Equipo Test"), session)
-
-        session.add(tipo_veneno)
-        session.commit()
-        session.add(nidorina)
-        session.commit()
-        session.add(nidorina_tipo)
-        session.add(estadisticas_nidorina)
-        session.commit()
 
         for i in range(6):
             nuevo_integrante = AgregarIntegrante(
@@ -314,20 +273,9 @@ class TestDBEquipos:
         self,
         session: Session,
         db: DBEquipos,
-        tipo_veneno,
-        nidorina,
-        nidorina_tipo,
         estadisticas_nidorina,
     ):
         db.crear_equipo(CrearEquipo(nombre="Equipo Test"), session)
-
-        session.add(tipo_veneno)
-        session.commit()
-        session.add(nidorina)
-        session.commit()
-        session.add(nidorina_tipo)
-        session.add(estadisticas_nidorina)
-        session.commit()
 
         primer_integrante = AgregarIntegrante(id_pokemon=30, apodo="Nina")
         db.agregar_integrante(1, primer_integrante, session)
@@ -340,20 +288,9 @@ class TestDBEquipos:
         self,
         session: Session,
         db: DBEquipos,
-        tipo_veneno,
-        nidorina,
-        nidorina_tipo,
         estadisticas_nidorina,
     ):
         db.crear_equipo(CrearEquipo(nombre="Equipo Test"), session)
-
-        session.add(tipo_veneno)
-        session.commit()
-        session.add(nidorina)
-        session.commit()
-        session.add(nidorina_tipo)
-        session.add(estadisticas_nidorina)
-        session.commit()
 
         nuevo_integrante = AgregarIntegrante(id_pokemon=30, apodo="Nina")
         agregado = db.agregar_integrante(1, nuevo_integrante, session)
@@ -378,25 +315,10 @@ class TestDBEquipos:
         self,
         session: Session,
         db: DBEquipos,
-        tipo_veneno,
-        tipo_normal,
-        nidorina,
-        nidorina_tipo,
-        estadisticas_nidorina,
         movimiento_arañazo,
+        estadisticas_nidorina,
     ):
         db.crear_equipo(CrearEquipo(nombre="Equipo Test"), session)
-
-        session.add(tipo_veneno)
-        session.add(tipo_normal)
-        session.commit()
-        session.add(nidorina)
-        session.commit()
-        session.add(nidorina_tipo)
-        session.add(estadisticas_nidorina)
-        session.commit()
-        session.add(movimiento_arañazo)
-        session.commit()
 
         pokemon_movimiento = PokemonMovimiento(pokemon_id=30, move_id=10, method_id=1)
         session.add(pokemon_movimiento)
@@ -417,20 +339,9 @@ class TestDBEquipos:
         self,
         session: Session,
         db: DBEquipos,
-        tipo_veneno,
-        nidorina,
-        nidorina_tipo,
         estadisticas_nidorina,
     ):
         db.crear_equipo(CrearEquipo(nombre="Equipo Test"), session)
-
-        session.add(tipo_veneno)
-        session.commit()
-        session.add(nidorina)
-        session.commit()
-        session.add(nidorina_tipo)
-        session.add(estadisticas_nidorina)
-        session.commit()
 
         nuevo_integrante = AgregarIntegrante(id_pokemon=30, apodo="Nina")
         agregado = db.agregar_integrante(1, nuevo_integrante, session)
@@ -443,25 +354,10 @@ class TestDBEquipos:
         self,
         session: Session,
         db: DBEquipos,
-        tipo_veneno,
-        tipo_normal,
-        nidorina,
-        nidorina_tipo,
-        estadisticas_nidorina,
         movimiento_arañazo,
+        estadisticas_nidorina,
     ):
         db.crear_equipo(CrearEquipo(nombre="Equipo Test"), session)
-
-        session.add(tipo_veneno)
-        session.add(tipo_normal)
-        session.commit()
-        session.add(nidorina)
-        session.commit()
-        session.add(nidorina_tipo)
-        session.add(estadisticas_nidorina)
-        session.commit()
-        session.add(movimiento_arañazo)
-        session.commit()
 
         pokemon_movimiento = PokemonMovimiento(pokemon_id=30, move_id=10, method_id=1)
         session.add(pokemon_movimiento)
@@ -481,20 +377,9 @@ class TestDBEquipos:
         self,
         session: Session,
         db: DBEquipos,
-        tipo_veneno,
-        nidorina,
-        nidorina_tipo,
         estadisticas_nidorina,
     ):
         db.crear_equipo(CrearEquipo(nombre="Equipo Test"), session)
-
-        session.add(tipo_veneno)
-        session.commit()
-        session.add(nidorina)
-        session.commit()
-        session.add(nidorina_tipo)
-        session.add(estadisticas_nidorina)
-        session.commit()
 
         nuevo_integrante = AgregarIntegrante(id_pokemon=30, apodo="Nina")
         agregado = db.agregar_integrante(1, nuevo_integrante, session)
