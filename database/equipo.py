@@ -405,12 +405,13 @@ class DBEquipos:
                 detail=f"El integrante con id {id_integrante} no existe en el equipo con id {id_equipo}.",
             )
 
-        query_apodo_integrante = select(IntegranteTabla.apodo).where(
-            (IntegranteTabla.id == id_integrante)
+        query_apodo_integrante = select(IntegranteTabla).where(
+            (IntegranteTabla.apodo == integrante_info.apodo)
             & (IntegranteTabla.equipo_id == id_equipo)
+            & (IntegranteTabla.id != id_integrante)
         )
-        apodo_integrante = session.exec(query_apodo_integrante).first()
-        if apodo_integrante == integrante_info.apodo:
+        integrante_con_apodo = session.exec(query_apodo_integrante).first()
+        if integrante_con_apodo is not None:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=f"No se le puede añadir el apodo al integrante con id {id_integrante} porque ya lo ocupa otro integrante del equipo.",
