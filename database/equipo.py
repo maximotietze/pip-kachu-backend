@@ -530,6 +530,10 @@ class DBEquipos:
             (IntegranteTabla.equipo_id == id_equipo)  # type: ignore
             & (IntegranteTabla.id == id_integrante)
         )
+        query_eliminar_movimientos_integrante = delete(IntegranteMovimientoTabla).where(
+            IntegranteMovimientoTabla.id_integrante == id_integrante  # type: ignore
+        )
+        session.exec(query_eliminar_movimientos_integrante)
         session.exec(query_eliminar_integrante)
         session.commit()
 
